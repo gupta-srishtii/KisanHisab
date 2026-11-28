@@ -1,7 +1,9 @@
 import { useCallback, useState } from 'react';
 import { BottomNav } from './components/BottomNav';
 import { HistoryScreen } from './components/HistoryScreen';
-import { HomeScreen, type Phase2SheetType } from './components/HomeScreen';
+import { HomeScreen, type HomeSheetAction } from './components/HomeScreen';
+import { LanguagePickerModal } from './components/LanguagePickerModal';
+import { OnboardingFlow } from './components/OnboardingFlow';
 import { ProfileScreen } from './components/ProfileScreen';
 import { SalesScreen } from './components/SalesScreen';
 import { SlipModal } from './components/SlipModal';
@@ -16,10 +18,12 @@ export function App() {
   const {
     sales,
     language,
-    farmerName,
+    phoneNumber,
+    onboardingDone,
     summary,
     setLanguage,
-    setFarmerName,
+    completeOnboarding,
+    logout,
     saveSale,
     deleteSale,
     resetSampleData,
@@ -30,6 +34,7 @@ export function App() {
   const [historyFilter, setHistoryFilter] = useState<'all' | 'due' | 'paid'>('all');
   const [voiceModalOpen, setVoiceModalOpen] = useState(false);
   const [slipModalOpen, setSlipModalOpen] = useState(false);
+  const [languagePickerOpen, setLanguagePickerOpen] = useState(false);
 
   const handleSplashComplete = useCallback(() => {
     setShowSplash(false);
@@ -42,7 +47,7 @@ export function App() {
     setActiveTab(tab);
   };
 
-  const handleOpenSheet = (sheet: Phase2SheetType) => {
+  const handleOpenSheet = (sheet: HomeSheetAction) => {
     if (sheet === 'voice') {
       setVoiceModalOpen(true);
     } else if (sheet === 'slip') {
@@ -99,72 +104,92 @@ export function App() {
           <SplashIntro language={language} onComplete={handleSplashComplete} />
         )}
 
-        <TopBar language={language} onSelectLanguage={setLanguage} />
-
-        <main className="flex-1 overflow-y-auto">
-          {activeTab === 'home' && (
-            <HomeScreen
+        {!onboardingDone ? (
+          <OnboardingFlow
+            language={language}
+            onSelectLanguage={setLanguage}
+            onComplete={(phone) => {
+              completeOnboarding(phone);
+              setActiveTab('home');
+            }}
+          />
+        ) : (
+          <>
+            <TopBar
               language={language}
-              farmerName={farmerName}
-              totalSales={summary.totalSales}
-              pendingPayments={summary.pendingPayments}
-              totalCount={summary.confirmedCount}
-              unpaidCount={summary.unpaidCount}
-              onNavigateTab={handleNavigateTab}
-              onOpenSheet={handleOpenSheet}
+              onOpenLanguagePicker={() => setLanguagePickerOpen(true)}
             />
-          )}
 
-          {activeTab === 'sales' && (
-            <SalesScreen
+            <main className="flex-1 overflow-y-auto">
+              {activeTab === 'home' && (
+                <HomeScreen
+                  language={language}
+                  totalSales={summary.totalSales}
+                  pendingPayments={summary.pendingPayments}
+                  onNavigateTab={handleNavigateTab}
+                  onOpenSheet={handleOpenSheet}
+                />
+              )}
+
+              {activeTab === 'sales' && (
+                <SalesScreen
+                  language={language}
+                  drafts={drafts}
+                  onOpenVoiceModal={() => setVoiceModalOpen(true)}
+                  onConfirmSave={handleConfirmSave}
+                  onSaveDraft={handleSaveDraft}
+                  onDeleteDraft={deleteSale}
+                />
+              )}
+
+              {activeTab === 'history' && (
+                <HistoryScreen
+                  language={language}
+                  sales={sales}
+                  filter={historyFilter}
+                  onChangeFilter={setHistoryFilter}
+                />
+              )}
+
+              {activeTab === 'profile' && (
+                <ProfileScreen
+                  language={language}
+                  phoneNumber={phoneNumber}
+                  onOpenLanguagePicker={() => setLanguagePickerOpen(true)}
+                  onResetSampleData={resetSampleData}
+                  onLogout={logout}
+                />
+              )}
+            </main>
+
+            <BottomNav
+              activeTab={activeTab}
               language={language}
-              drafts={drafts}
-              onOpenVoiceModal={() => setVoiceModalOpen(true)}
-              onConfirmSave={handleConfirmSave}
-              onSaveDraft={handleSaveDraft}
-              onDeleteDraft={deleteSale}
+              onSelectTab={(tab) => handleNavigateTab(tab)}
             />
-          )}
 
-          {activeTab === 'history' && (
-            <HistoryScreen
+            <VoiceSaleModal
+              isOpen={voiceModalOpen}
               language={language}
-              sales={sales}
-              filter={historyFilter}
-              onChangeFilter={setHistoryFilter}
+              onClose={() => setVoiceModalOpen(false)}
+              onConfirmSave={(draft) => handleConfirmSave(draft)}
+              onSaveDraft={(draft) => handleSaveDraft(draft)}
             />
-          )}
 
-          {activeTab === 'profile' && (
-            <ProfileScreen
+            <SlipModal
+              isOpen={slipModalOpen}
               language={language}
-              farmerName={farmerName}
+              onClose={() => setSlipModalOpen(false)}
+            />
+
+            <LanguagePickerModal
+              isOpen={languagePickerOpen}
+              language={language}
               onSelectLanguage={setLanguage}
-              onChangeFarmerName={setFarmerName}
-              onResetSampleData={resetSampleData}
+              onClose={() => setLanguagePickerOpen(false)}
             />
-          )}
-        </main>
-
-        <BottomNav
-          activeTab={activeTab}
-          language={language}
-          onSelectTab={(tab) => handleNavigateTab(tab)}
-        />
-
-        <VoiceSaleModal
-          isOpen={voiceModalOpen}
-          language={language}
-          onClose={() => setVoiceModalOpen(false)}
-          onConfirmSave={(draft) => handleConfirmSave(draft)}
-          onSaveDraft={(draft) => handleSaveDraft(draft)}
-        />
-
-        <SlipModal
-          isOpen={slipModalOpen}
-          language={language}
-          onClose={() => setSlipModalOpen(false)}
-        />
+          </>
+        )}
       </div>
     </div>
   );

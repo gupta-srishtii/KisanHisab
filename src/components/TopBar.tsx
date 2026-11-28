@@ -1,53 +1,36 @@
+import { ChevronDown, Globe } from 'lucide-react';
+import { getLanguageMeta } from '../i18n/translations';
 import type { AppLanguage } from '../types/sale';
 import { BrandMark } from './BrandMark';
 
 interface TopBarProps {
   language: AppLanguage;
-  onSelectLanguage: (lang: AppLanguage) => void;
+  onOpenLanguagePicker: () => void;
 }
 
-const LANGUAGE_PILLS: Array<{ id: AppLanguage; label: string }> = [
-  { id: 'hi', label: 'हिन्दी' },
-  { id: 'hinglish', label: 'Hinglish' },
-  { id: 'en', label: 'EN' },
-];
+export function TopBar({ language, onOpenLanguagePicker }: TopBarProps) {
+  const meta = getLanguageMeta(language);
 
-export function TopBar({ language, onSelectLanguage }: TopBarProps) {
   return (
-    <header className="sticky top-0 z-30 bg-cream-50/95 backdrop-blur-md border-b border-stone-200/80 px-3.5 py-2.5">
+    <header className="sticky top-0 z-30 bg-cream-50/95 backdrop-blur-md border-b border-stone-200/80 px-4 py-2.5">
       <div className="flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2 min-w-0">
+        <div className="flex items-center gap-2.5 min-w-0">
           <BrandMark size={38} className="shrink-0" />
-          <div className="min-w-0">
-            <span className="block text-lg font-extrabold tracking-tight text-harvest-800 leading-tight truncate">
-              KisanHisab
-            </span>
-          </div>
+          <span className="text-lg font-extrabold tracking-tight text-harvest-800 truncate">
+            KisanHisab
+          </span>
         </div>
 
-        <nav
-          aria-label="Language"
-          className="flex items-center gap-1 bg-cream-200/80 p-1 rounded-2xl shrink-0"
+        <button
+          type="button"
+          onClick={onOpenLanguagePicker}
+          aria-label="Choose language"
+          className="min-h-[48px] px-3.5 rounded-2xl bg-cream-200/80 hover:bg-cream-200 border border-stone-300/70 text-stone-900 flex items-center gap-1.5 text-sm font-extrabold active:scale-95 transition shrink-0"
         >
-          {LANGUAGE_PILLS.map((pill) => {
-            const active = language === pill.id;
-            return (
-              <button
-                key={pill.id}
-                type="button"
-                onClick={() => onSelectLanguage(pill.id)}
-                aria-pressed={active}
-                className={`min-h-[44px] px-2.5 rounded-xl text-xs sm:text-sm font-bold transition active:scale-95 ${
-                  active
-                    ? 'bg-harvest-700 text-white shadow-sm'
-                    : 'text-stone-700 hover:bg-white/70'
-                }`}
-              >
-                {pill.label}
-              </button>
-            );
-          })}
-        </nav>
+          <Globe className="w-4 h-4 text-harvest-700 shrink-0" strokeWidth={2.4} />
+          <span>{meta.shortLabel}</span>
+          <ChevronDown className="w-4 h-4 text-stone-600 shrink-0" />
+        </button>
       </div>
     </header>
   );

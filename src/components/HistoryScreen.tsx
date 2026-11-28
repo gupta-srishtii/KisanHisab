@@ -91,14 +91,9 @@ export function HistoryScreen({
 
   return (
     <div className="px-4 py-4 space-y-4">
-      <div>
-        <h1 className="text-2xl font-extrabold text-stone-900">
-          {t.history.title}
-        </h1>
-        <p className="text-sm font-medium text-stone-600 mt-0.5">
-          {t.history.subtitle}
-        </p>
-      </div>
+      <h1 className="text-2xl font-extrabold text-stone-900">
+        {t.history.title}
+      </h1>
 
       {/* Filter pills */}
       <div className="grid grid-cols-3 gap-2">

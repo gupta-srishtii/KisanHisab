@@ -23,19 +23,14 @@ export function SlipModal({ isOpen, language, onClose }: SlipModalProps) {
         onClick={(e) => e.stopPropagation()}
         className="w-full rounded-t-3xl bg-cream-50 border-t-2 border-amber-300/60 p-5 pb-6 shadow-2xl space-y-4"
       >
-        <div className="flex items-start justify-between gap-3">
+        <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="w-14 h-14 rounded-2xl bg-harvest-700 text-white flex items-center justify-center shrink-0">
-              <Camera className="w-7 h-7" />
+            <div className="w-12 h-12 rounded-2xl bg-harvest-700 text-white flex items-center justify-center shrink-0">
+              <Camera className="w-6 h-6" />
             </div>
-            <div>
-              <h2 className="text-xl font-extrabold text-stone-900">
-                {t.modals.slipTitle}
-              </h2>
-              <p className="text-xs font-bold text-amberwarm-700 mt-0.5">
-                {t.salesTab.slipBtnTitle}
-              </p>
-            </div>
+            <h2 className="text-xl font-extrabold text-stone-900">
+              {t.modals.slipTitle}
+            </h2>
           </div>
 
           <button

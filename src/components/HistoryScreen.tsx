@@ -3,22 +3,26 @@ import {
   AlertTriangle,
   Calendar,
   CheckCircle2,
-  ChevronDown,
-  ChevronUp,
+  ChevronRight,
   Clock,
   MapPin,
+  Search,
   Sprout,
   Wheat,
 } from 'lucide-react';
+import { PHASE3_COPY } from '../i18n/phase3Translations';
 import { getCropDisplayName, TRANSLATIONS } from '../i18n/translations';
 import { formatINR } from '../store/salesStore';
 import type { AppLanguage, Sale, SaleStatus } from '../types/sale';
 
+export type HistoryStatusFilter = 'all' | 'paid' | 'partial' | 'pending' | 'mismatch';
+
 interface HistoryScreenProps {
   language: AppLanguage;
   sales: Sale[];
-  filter: 'all' | 'due' | 'paid';
-  onChangeFilter: (filter: 'all' | 'due' | 'paid') => void;
+  filter: HistoryStatusFilter;
+  onChangeFilter: (filter: HistoryStatusFilter) => void;
+  onSelectSale: (sale: Sale) => void;
 }
 
 const STATUS_STYLE: Record<
@@ -68,52 +72,127 @@ function CropIcon({ crop }: { crop: string }) {
   );
 }
 
+function withinDays(dateStr: string, days: number): boolean {
+  const parsed = new Date(`${dateStr}T00:00:00`);
+  if (Number.isNaN(parsed.getTime())) return true;
+  const now = new Date();
+  const diffMs = now.getTime() - parsed.getTime();
+  return diffMs <= days * 24 * 60 * 60 * 1000;
+}
+
 export function HistoryScreen({
   language,
   sales,
   filter,
   onChangeFilter,
+  onSelectSale,
 }: HistoryScreenProps) {
-  const [expandedId, setExpandedId] = useState<string | null>(null);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [cropFilter, setCropFilter] = useState<string>('all');
+  const [dateRange, setDateRange] = useState<'all' | '7d' | '30d'>('all');
+
   const t = TRANSLATIONS[language];
+  const h3 = PHASE3_COPY[language].historyExtra;
+
+  const uniqueCrops = Array.from(new Set(sales.map((s) => s.crop))).filter(Boolean);
 
   const filteredSales = sales.filter((sale) => {
-    if (filter === 'paid') return sale.status === 'paid';
-    if (filter === 'due') return sale.status !== 'paid';
+    if (filter !== 'all' && sale.status !== filter) return false;
+    if (cropFilter !== 'all' && sale.crop !== cropFilter) return false;
+    if (dateRange === '7d' && !withinDays(sale.saleDate, 7)) return false;
+    if (dateRange === '30d' && !withinDays(sale.saleDate, 30)) return false;
+
+    const q = searchQuery.trim().toLowerCase();
+    if (q) {
+      const hay = [
+        sale.crop,
+        getCropDisplayName(sale.crop, language),
+        sale.buyerOrMandi,
+        sale.rawTranscript,
+        String(sale.expectedPayment),
+        String(sale.ratePerUnit),
+      ]
+        .join(' ')
+        .toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+
     return true;
   });
 
-  const filters: Array<{ id: 'all' | 'due' | 'paid'; label: string }> = [
+  const statusPills: Array<{ id: HistoryStatusFilter; label: string }> = [
     { id: 'all', label: t.history.filterAll },
-    { id: 'due', label: t.history.filterDue },
-    { id: 'paid', label: t.history.filterPaid },
+    { id: 'paid', label: t.statusLabels.paid },
+    { id: 'partial', label: t.statusLabels.partial },
+    { id: 'pending', label: t.statusLabels.pending },
+    { id: 'mismatch', label: h3.statusCheckDiff },
   ];
 
   return (
-    <div className="px-4 py-4 space-y-4">
+    <div className="px-4 py-4 space-y-3.5">
       <h1 className="text-2xl font-extrabold text-stone-900">
         {t.history.title}
       </h1>
 
-      {/* Filter pills */}
-      <div className="grid grid-cols-3 gap-2">
-        {filters.map((item) => {
+      {/* Simple Search Bar */}
+      <div className="flex items-center rounded-2xl bg-white border-2 border-stone-200 focus-within:border-harvest-700 px-3.5 shadow-sm">
+        <Search className="w-5 h-5 text-stone-400 shrink-0" />
+        <input
+          type="search"
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+          placeholder={h3.searchPlaceholder}
+          className="w-full min-h-[50px] bg-transparent pl-2.5 text-sm font-bold text-stone-900 placeholder:text-stone-400 focus:outline-none"
+        />
+      </div>
+
+      {/* Large Scrollable Status Filter Pills */}
+      <div className="flex gap-2 overflow-x-auto pb-1">
+        {statusPills.map((item) => {
           const active = filter === item.id;
           return (
             <button
               key={item.id}
               type="button"
               onClick={() => onChangeFilter(item.id)}
-              className={`min-h-[56px] rounded-2xl px-2 text-sm font-bold border-2 transition active:scale-95 ${
+              className={`min-h-[48px] px-4 rounded-2xl text-xs sm:text-sm font-extrabold border-2 whitespace-nowrap shrink-0 transition active:scale-95 ${
                 active
                   ? 'bg-harvest-700 text-white border-harvest-700 shadow-sm'
-                  : 'bg-white text-stone-700 border-stone-200 hover:bg-cream-200/50'
+                  : 'bg-white text-stone-700 border-stone-200'
               }`}
             >
               {item.label}
             </button>
           );
         })}
+      </div>
+
+      {/* Compact Crop & Date Selectors */}
+      <div className="grid grid-cols-2 gap-2">
+        <select
+          aria-label="Filter by crop"
+          value={cropFilter}
+          onChange={(e) => setCropFilter(e.target.value)}
+          className="min-h-[46px] rounded-2xl border-2 border-stone-200 bg-white px-3 text-xs font-extrabold text-stone-800 focus:border-harvest-700 focus:outline-none"
+        >
+          <option value="all">{h3.allCrops}</option>
+          {uniqueCrops.map((crop) => (
+            <option key={crop} value={crop}>
+              {getCropDisplayName(crop, language)}
+            </option>
+          ))}
+        </select>
+
+        <select
+          aria-label="Filter by date"
+          value={dateRange}
+          onChange={(e) => setDateRange(e.target.value as 'all' | '7d' | '30d')}
+          className="min-h-[46px] rounded-2xl border-2 border-stone-200 bg-white px-3 text-xs font-extrabold text-stone-800 focus:border-harvest-700 focus:outline-none"
+        >
+          <option value="all">{h3.allTime}</option>
+          <option value="7d">{h3.last7Days}</option>
+          <option value="30d">{h3.last30Days}</option>
+        </select>
       </div>
 
       {/* Sales Cards */}
@@ -132,7 +211,6 @@ export function HistoryScreen({
             const style = STATUS_STYLE[sale.status];
             const StatusIcon = style.Icon;
             const balance = Math.max(0, sale.expectedPayment - sale.actualReceived);
-            const isExpanded = expandedId === sale.id;
 
             return (
               <article
@@ -141,10 +219,8 @@ export function HistoryScreen({
               >
                 <button
                   type="button"
-                  onClick={() =>
-                    setExpandedId(isExpanded ? null : sale.id)
-                  }
-                  className="w-full text-left"
+                  onClick={() => onSelectSale(sale)}
+                  className="w-full text-left active:scale-[0.99] transition"
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex items-center gap-3 min-w-0">
@@ -161,7 +237,7 @@ export function HistoryScreen({
                     </div>
 
                     <span
-                      className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-extrabold border shrink-0 ${style.badge}`}
+                      className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-extrabold border shrink-0 ${style.badge}`}
                     >
                       <StatusIcon className="w-3.5 h-3.5" strokeWidth={2.5} />
                       {t.statusLabels[sale.status]}
@@ -209,41 +285,10 @@ export function HistoryScreen({
                     <span className="inline-flex items-center gap-1 shrink-0">
                       <Calendar className="w-3.5 h-3.5" />
                       {sale.saleDate}
-                      {isExpanded ? (
-                        <ChevronUp className="w-4 h-4 ml-1" />
-                      ) : (
-                        <ChevronDown className="w-4 h-4 ml-1" />
-                      )}
+                      <ChevronRight className="w-4 h-4 ml-0.5 text-stone-400" />
                     </span>
                   </div>
                 </button>
-
-                {isExpanded && (
-                  <div className="mt-3 pt-3 border-t border-stone-100 space-y-2 text-xs text-stone-700">
-                    <div className="flex items-center justify-between font-semibold bg-cream-100 rounded-xl px-3 py-2">
-                      <span>{t.history.deductionsLabel}</span>
-                      <span className="font-extrabold text-stone-900">
-                        − {formatINR(sale.totalDeductions)}
-                      </span>
-                    </div>
-                    <div className="flex items-center justify-between font-semibold bg-cream-100 rounded-xl px-3 py-2">
-                      <span>{t.history.receivedLabel}</span>
-                      <span className="font-extrabold text-stone-900">
-                        {formatINR(sale.actualReceived)}
-                      </span>
-                    </div>
-                    {sale.rawTranscript && (
-                      <div className="bg-harvest-50/70 rounded-xl px-3 py-2">
-                        <p className="font-bold text-harvest-800 mb-0.5">
-                          {t.history.mandiNoteLabel}
-                        </p>
-                        <p className="text-stone-700 leading-relaxed">
-                          “{sale.rawTranscript}”
-                        </p>
-                      </div>
-                    )}
-                  </div>
-                )}
               </article>
             );
           })}

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import {
   Check,
+  HelpCircle,
   Keyboard,
   Mic,
   MicOff,
@@ -8,12 +9,13 @@ import {
   Volume2,
   X,
 } from 'lucide-react';
+import { PHASE3_COPY } from '../i18n/phase3Translations';
 import {
   getCropDisplayName,
   QUICK_CROPS,
   TRANSLATIONS,
 } from '../i18n/translations';
-import type { AppLanguage, SaleUnit } from '../types/sale';
+import type { AppLanguage, Sale, SaleUnit } from '../types/sale';
 import {
   buildConfirmationSummary,
   calculateSaleTotals,
@@ -37,33 +39,44 @@ import {
   parseVoiceTranscript,
   type RequiredSaleField,
 } from '../utils/voiceParser';
+import {
+  answerVoiceQuestion,
+  detectVoiceIntent,
+  type VoiceQAResult,
+} from '../utils/voiceQA';
 
 interface VoiceSaleModalProps {
   isOpen: boolean;
   language: AppLanguage;
+  sales: Sale[];
   onClose: () => void;
   onConfirmSave: (draft: SaleDraftInput) => void;
   onSaveDraft: (draft: SaleDraftInput) => void;
 }
 
-type WizardScreen = 'speak' | 'missing' | 'confirm';
+type VoiceMode = 'sale' | 'qa';
+type WizardScreen = 'speak' | 'missing' | 'confirm' | 'qa_result';
 
 export function VoiceSaleModal({
   isOpen,
   language,
+  sales,
   onClose,
   onConfirmSave,
   onSaveDraft,
 }: VoiceSaleModalProps) {
   const t = TRANSLATIONS[language];
+  const p3 = PHASE3_COPY[language].qa;
   const v = t.voice;
 
   const recognitionRef = useRef<SpeechRecognitionInstance | null>(null);
   const lastSpokenRef = useRef<string>('');
 
+  const [mode, setMode] = useState<VoiceMode>('sale');
   const [screen, setScreen] = useState<WizardScreen>('speak');
   const [draft, setDraft] = useState<SaleDraftInput>(() => createEmptyDraftInput());
   const [missingField, setMissingField] = useState<RequiredSaleField | null>(null);
+  const [qaResult, setQaResult] = useState<VoiceQAResult | null>(null);
   const [liveTranscript, setLiveTranscript] = useState('');
   const [showKeyboard, setShowKeyboard] = useState(false);
   const [manualInput, setManualInput] = useState('');
@@ -82,9 +95,11 @@ export function VoiceSaleModal({
       stopSpeaking();
       return;
     }
+    setMode('sale');
     setScreen('speak');
     setDraft(createEmptyDraftInput());
     setMissingField(null);
+    setQaResult(null);
     setLiveTranscript('');
     setShowKeyboard(false);
     setManualInput('');
@@ -95,7 +110,7 @@ export function VoiceSaleModal({
     lastSpokenRef.current = '';
   }, [isOpen]);
 
-  // Automatically speak follow-up question or confirmation summary
+  // Automatically speak follow-up, confirmation, or Q&A answer
   useEffect(() => {
     if (!isOpen) return;
 
@@ -123,8 +138,19 @@ export function VoiceSaleModal({
           onFallbackUsed: setFallbackVoiceLabel,
         });
       }
+    } else if (screen === 'qa_result' && qaResult) {
+      if (lastSpokenRef.current !== qaResult.speechAnswer) {
+        lastSpokenRef.current = qaResult.speechAnswer;
+        speakText({
+          text: qaResult.speechAnswer,
+          language,
+          hindiFallbackText: qaResult.hindiFallbackText,
+          englishFallbackText: qaResult.englishFallbackText,
+          onFallbackUsed: setFallbackVoiceLabel,
+        });
+      }
     }
-  }, [isOpen, screen, missingField, draft, language]);
+  }, [isOpen, screen, missingField, draft, qaResult, language]);
 
   if (!isOpen) return null;
 
@@ -138,6 +164,19 @@ export function VoiceSaleModal({
     stopListening();
     stopSpeaking();
     onClose();
+  };
+
+  const switchMode = (nextMode: VoiceMode) => {
+    stopListening();
+    stopSpeaking();
+    setMode(nextMode);
+    setScreen('speak');
+    setNotice(null);
+    setLiveTranscript('');
+    setQaResult(null);
+    setMissingField(null);
+    setShowKeyboard(false);
+    lastSpokenRef.current = '';
   };
 
   const routeDraft = (nextDraft: SaleDraftInput) => {
@@ -158,6 +197,15 @@ export function VoiceSaleModal({
     lastSpokenRef.current = '';
   };
 
+  const runQuestion = (questionText: string) => {
+    const result = answerVoiceQuestion(questionText, sales, language);
+    setMode('qa');
+    setQaResult(result);
+    setScreen('qa_result');
+    setShowKeyboard(false);
+    lastSpokenRef.current = '';
+  };
+
   const processTranscript = (raw: string) => {
     const clean = raw.trim();
     if (!clean) return;
@@ -166,7 +214,25 @@ export function VoiceSaleModal({
     setManualInput('');
     setNotice(null);
 
-    if (screen === 'speak') {
+    if (screen === 'speak' || screen === 'qa_result') {
+      // Auto-detect question vs sale right from the main Speak screen
+      const detected = detectVoiceIntent(clean);
+      if (mode === 'qa' || detected === 'question') {
+        // If user explicitly asked a question (even from Record Sale mode), answer it seamlessly
+        const patch = parseVoiceTranscript(clean);
+        const looksLikeFullSale =
+          Boolean(patch.crop) &&
+          Boolean(patch.quantity) &&
+          Boolean(patch.ratePerUnit) &&
+          detected === 'sale';
+
+        if (!looksLikeFullSale && (detected === 'question' || mode === 'qa')) {
+          runQuestion(clean);
+          return;
+        }
+      }
+
+      setMode('sale');
       const patch = parseVoiceTranscript(clean);
       const nextDraft = {
         ...mergeParsedPatch(createEmptyDraftInput(), patch),
@@ -241,10 +307,14 @@ export function VoiceSaleModal({
 
   const handleReplayPrompt = () => {
     if (screen === 'speak') {
+      const text = mode === 'qa' ? p3.askInstruction : v.speakInstructionAudio;
       speakText({
-        text: v.speakInstructionAudio,
+        text,
         language,
-        hindiFallbackText: TRANSLATIONS.hi.voice.speakInstructionAudio,
+        hindiFallbackText:
+          mode === 'qa'
+            ? TRANSLATIONS.hi.voice.speakInstructionAudio
+            : TRANSLATIONS.hi.voice.speakInstructionAudio,
         englishFallbackText: TRANSLATIONS.en.voice.speakInstructionAudio,
         onFallbackUsed: setFallbackVoiceLabel,
       });
@@ -264,6 +334,14 @@ export function VoiceSaleModal({
         language,
         hindiFallbackText: summary.hindiFallbackText,
         englishFallbackText: summary.englishFallbackText,
+        onFallbackUsed: setFallbackVoiceLabel,
+      });
+    } else if (screen === 'qa_result' && qaResult) {
+      speakText({
+        text: qaResult.speechAnswer,
+        language,
+        hindiFallbackText: qaResult.hindiFallbackText,
+        englishFallbackText: qaResult.englishFallbackText,
         onFallbackUsed: setFallbackVoiceLabel,
       });
     }
@@ -292,22 +370,46 @@ export function VoiceSaleModal({
         onClick={(e) => e.stopPropagation()}
         className="w-full max-h-[92%] overflow-y-auto rounded-t-3xl bg-cream-50 border-t-2 border-amber-300/70 p-5 pb-6 shadow-2xl space-y-5"
       >
-        {/* Minimal close bar */}
-        <div className="flex justify-end">
+        {/* Top bar: 2-pill Mode Switcher (Record Sale | Ask Hisaab) + Close */}
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex-1 grid grid-cols-2 gap-1.5 bg-cream-200 p-1 rounded-2xl">
+            <button
+              type="button"
+              onClick={() => switchMode('sale')}
+              className={`min-h-[46px] rounded-xl px-2 text-xs sm:text-sm font-extrabold transition ${
+                mode === 'sale'
+                  ? 'bg-harvest-700 text-white shadow'
+                  : 'text-stone-700'
+              }`}
+            >
+              {p3.recordTab}
+            </button>
+            <button
+              type="button"
+              onClick={() => switchMode('qa')}
+              className={`min-h-[46px] rounded-xl px-2 text-xs sm:text-sm font-extrabold transition ${
+                mode === 'qa'
+                  ? 'bg-harvest-700 text-white shadow'
+                  : 'text-stone-700'
+              }`}
+            >
+              {p3.askTab}
+            </button>
+          </div>
+
           <button
             type="button"
             onClick={closeModal}
             aria-label={v.cancelBtn}
-            className="min-w-[48px] min-h-[48px] rounded-2xl bg-stone-200/80 text-stone-800 flex items-center justify-center active:scale-95 transition"
+            className="min-w-[48px] min-h-[48px] rounded-2xl bg-stone-200/80 text-stone-800 flex items-center justify-center active:scale-95 transition shrink-0"
           >
             <X className="w-6 h-6" />
           </button>
         </div>
 
-        {/* SCREEN A: SPEAK */}
+        {/* SCREEN A: SPEAK (Record Sale OR Ask Hisaab) */}
         {screen === 'speak' && (
           <div className="flex flex-col items-center text-center space-y-5 pb-1">
-            {/* Instruction + Speaker replay */}
             <button
               type="button"
               onClick={handleReplayPrompt}
@@ -315,12 +417,16 @@ export function VoiceSaleModal({
             >
               <Volume2 className="w-5 h-5 text-harvest-700 shrink-0" strokeWidth={2.4} />
               <span className="text-base font-extrabold leading-snug">
-                {isListening ? v.listening : v.speakInstruction}
+                {isListening
+                  ? v.listening
+                  : mode === 'qa'
+                  ? p3.askInstruction
+                  : v.speakInstruction}
               </span>
             </button>
 
-            {/* Huge pulsing green microphone in center */}
-            <div className="py-2">
+            {/* Huge pulsing green microphone */}
+            <div className="py-1">
               <button
                 type="button"
                 onClick={handleMicPress}
@@ -342,7 +448,7 @@ export function VoiceSaleModal({
             </div>
 
             {/* Large live transcript */}
-            <div className="w-full rounded-2xl bg-white border-2 border-stone-200 px-4 py-3 min-h-[64px] flex items-center justify-center">
+            <div className="w-full rounded-2xl bg-white border-2 border-stone-200 px-4 py-3 min-h-[60px] flex items-center justify-center">
               <p className="text-lg font-extrabold text-stone-900 leading-snug">
                 {liveTranscript || (
                   <span className="text-sm font-semibold text-stone-400">
@@ -356,15 +462,34 @@ export function VoiceSaleModal({
               <p className="text-xs font-extrabold text-amberwarm-700 px-2">{notice}</p>
             )}
 
-            {/* 1 Clean Try Sample chip */}
-            <button
-              type="button"
-              onClick={() => processTranscript(v.demoPhrase)}
-              className="w-full min-h-[56px] rounded-2xl bg-amberwarm-50 hover:bg-amberwarm-100 border-2 border-amberwarm-500/40 px-4 py-2.5 flex items-center justify-center gap-2 text-sm font-extrabold text-stone-900 active:scale-[0.98] transition"
-            >
-              <Sparkles className="w-4 h-4 text-amberwarm-600 shrink-0" />
-              <span>{v.trySample}</span>
-            </button>
+            {/* Demo chip (Record Sale) OR 3 Example Question Chips (Ask Hisaab) */}
+            {mode === 'sale' ? (
+              <button
+                type="button"
+                onClick={() => processTranscript(v.demoPhrase)}
+                className="w-full min-h-[56px] rounded-2xl bg-amberwarm-50 hover:bg-amberwarm-100 border-2 border-amberwarm-500/40 px-4 py-2.5 flex items-center justify-center gap-2 text-sm font-extrabold text-stone-900 active:scale-[0.98] transition"
+              >
+                <Sparkles className="w-4 h-4 text-amberwarm-600 shrink-0" />
+                <span>{v.trySample}</span>
+              </button>
+            ) : (
+              <div className="w-full space-y-2">
+                {p3.exampleChips.map((question) => (
+                  <button
+                    key={question}
+                    type="button"
+                    onClick={() => {
+                      setLiveTranscript(question);
+                      runQuestion(question);
+                    }}
+                    className="w-full min-h-[52px] rounded-2xl bg-amberwarm-50 hover:bg-amberwarm-100 border-2 border-amberwarm-500/35 px-4 py-2 text-left text-sm font-extrabold text-stone-900 flex items-center gap-2.5 active:scale-[0.98] transition"
+                  >
+                    <HelpCircle className="w-4 h-4 text-amberwarm-700 shrink-0" />
+                    <span>{question}</span>
+                  </button>
+                ))}
+              </div>
+            )}
 
             {/* Subtle keyboard fallback toggle */}
             {!showKeyboard ? (
@@ -401,6 +526,60 @@ export function VoiceSaleModal({
                 </button>
               </div>
             )}
+          </div>
+        )}
+
+        {/* SCREEN D: ASK HISAAB ANSWER CARD */}
+        {screen === 'qa_result' && qaResult && (
+          <div className="space-y-4">
+            {liveTranscript && (
+              <p className="text-xs font-bold text-stone-500 px-1">
+                “{liveTranscript}”
+              </p>
+            )}
+
+            <div className="rounded-3xl bg-white border-2 border-harvest-600/35 p-5 shadow-sm space-y-3">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-extrabold uppercase tracking-wide text-harvest-800">
+                  {qaResult.title}
+                </span>
+                <button
+                  type="button"
+                  onClick={handleReplayPrompt}
+                  className="min-h-[44px] px-3.5 rounded-2xl bg-harvest-100 text-harvest-900 text-xs font-extrabold inline-flex items-center gap-1.5 active:scale-95 transition"
+                >
+                  <Volume2 className="w-4 h-4" />
+                  {v.replayBtn}
+                </button>
+              </div>
+
+              <p className="text-3xl font-extrabold text-harvest-700">
+                {qaResult.primaryFigure}
+              </p>
+
+              <p className="text-xs font-bold text-stone-500">
+                {qaResult.breakdown}
+              </p>
+
+              <p className="pt-2 border-t border-stone-100 text-base font-bold text-stone-900 leading-relaxed">
+                {qaResult.displayAnswer}
+              </p>
+
+              {fallbackVoiceLabel && (
+                <p className="text-[11px] font-semibold text-stone-500">
+                  {v.fallbackVoiceHint(fallbackVoiceLabel)}
+                </p>
+              )}
+            </div>
+
+            <button
+              type="button"
+              onClick={() => switchMode('qa')}
+              className="w-full min-h-[60px] rounded-3xl bg-harvest-700 text-white text-lg font-extrabold flex items-center justify-center gap-2 shadow-lg active:scale-[0.98] transition"
+            >
+              <Mic className="w-6 h-6" strokeWidth={2.5} />
+              {p3.askAgain}
+            </button>
           </div>
         )}
 
@@ -494,7 +673,6 @@ export function VoiceSaleModal({
         {/* SCREEN C: SIMPLE 3-ROW RECEIPT + 2 HUGE BUTTONS */}
         {screen === 'confirm' && (
           <div className="space-y-4">
-            {/* Replay Speaker Row */}
             <div className="flex items-center justify-between gap-2">
               <button
                 type="button"
@@ -512,16 +690,15 @@ export function VoiceSaleModal({
               )}
             </div>
 
-            {/* Clean Big-Font 3-Row Receipt Card */}
             <div className="rounded-3xl bg-white border-2 border-stone-200 p-4 space-y-3 shadow-sm">
-              {/* Row 1: Crop & Qty x Rate = Total */}
               <div className="flex items-center justify-between gap-2 pb-3 border-b border-stone-100">
                 <div className="min-w-0">
                   <p className="text-lg font-extrabold text-stone-900 truncate">
                     {getCropDisplayName(draft.crop, language)}
                   </p>
                   <p className="text-sm font-bold text-stone-600">
-                    {draft.quantity} {t.units[draft.unit]} × {formatINRPlain(draft.ratePerUnit ?? 0)}
+                    {draft.quantity} {t.units[draft.unit]} ×{' '}
+                    {formatINRPlain(draft.ratePerUnit ?? 0)}
                   </p>
                 </div>
                 <p className="text-xl font-extrabold text-stone-900 shrink-0">
@@ -529,7 +706,6 @@ export function VoiceSaleModal({
                 </p>
               </div>
 
-              {/* Row 2: Deductions = - Rs */}
               <div className="flex items-center justify-between gap-2 pb-3 border-b border-stone-100">
                 <span className="text-base font-bold text-amberwarm-700">
                   {v.deductionsRowLabel}
@@ -539,7 +715,6 @@ export function VoiceSaleModal({
                 </span>
               </div>
 
-              {/* Row 3: You Should Get = Rs (Very large bold green) */}
               <div className="flex items-center justify-between gap-2 pt-1">
                 <span className="text-lg font-extrabold text-harvest-900">
                   {v.youGetRowLabel}
@@ -556,7 +731,6 @@ export function VoiceSaleModal({
               </p>
             )}
 
-            {/* ONLY 2 Huge Buttons: Green Yes, Save & Amber Fix by Voice */}
             <div className="space-y-3 pt-1">
               <button
                 type="button"
@@ -589,7 +763,6 @@ export function VoiceSaleModal({
               </button>
             </div>
 
-            {/* Small subtle Edit manually link underneath */}
             <div className="text-center pt-1">
               <button
                 type="button"

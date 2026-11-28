@@ -11,13 +11,13 @@ import { TRANSLATIONS } from '../i18n/translations';
 import { formatINR } from '../store/salesStore';
 import type { AppLanguage, AppTab } from '../types/sale';
 
-export type HomeSheetAction = 'voice' | 'manual' | 'slip';
+export type HomeSheetAction = 'voice' | 'manual' | 'slip' | 'payments';
 
 interface HomeScreenProps {
   language: AppLanguage;
   totalSales: number;
   pendingPayments: number;
-  onNavigateTab: (tab: AppTab, historyFilter?: 'all' | 'due') => void;
+  onNavigateTab: (tab: AppTab, historyFilter?: 'all' | 'pending') => void;
   onOpenSheet: (sheet: HomeSheetAction) => void;
 }
 
@@ -72,7 +72,7 @@ export function HomeScreen({
 
         <button
           type="button"
-          onClick={() => onNavigateTab('history', 'due')}
+          onClick={() => onNavigateTab('history', 'pending')}
           className="min-h-[116px] rounded-3xl bg-amberwarm-50 border-2 border-amberwarm-500/40 p-4 text-left shadow-sm active:scale-[0.98] transition flex flex-col justify-between"
         >
           <span className="inline-flex items-center justify-center w-10 h-10 rounded-2xl bg-amberwarm-600 text-white">
@@ -119,7 +119,7 @@ export function HomeScreen({
 
         <button
           type="button"
-          onClick={() => onNavigateTab('history', 'due')}
+          onClick={() => onOpenSheet('payments')}
           className="min-h-[104px] rounded-3xl bg-white border-2 border-stone-200 p-4 flex flex-col items-start justify-between shadow-sm active:scale-[0.98] transition text-left"
         >
           <span className="w-11 h-11 rounded-2xl bg-amberwarm-100 text-amberwarm-700 flex items-center justify-center">

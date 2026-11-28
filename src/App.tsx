@@ -1,17 +1,19 @@
 import { useCallback, useState } from 'react';
 import { BottomNav } from './components/BottomNav';
-import { HistoryScreen } from './components/HistoryScreen';
+import { HistoryScreen, type HistoryStatusFilter } from './components/HistoryScreen';
 import { HomeScreen, type HomeSheetAction } from './components/HomeScreen';
 import { LanguagePickerModal } from './components/LanguagePickerModal';
 import { OnboardingFlow } from './components/OnboardingFlow';
+import { PaymentModal } from './components/PaymentModal';
 import { ProfileScreen } from './components/ProfileScreen';
+import { SaleDetailModal } from './components/SaleDetailModal';
 import { SalesScreen } from './components/SalesScreen';
 import { SlipModal } from './components/SlipModal';
 import { SplashIntro } from './components/SplashIntro';
 import { TopBar } from './components/TopBar';
 import { VoiceSaleModal } from './components/VoiceSaleModal';
 import { useSalesStore } from './store/salesStore';
-import type { AppTab } from './types/sale';
+import type { AppTab, Sale } from './types/sale';
 import type { SaleDraftInput } from './utils/calculations';
 
 export function App() {
@@ -25,22 +27,26 @@ export function App() {
     completeOnboarding,
     logout,
     saveSale,
+    updatePayment,
     deleteSale,
     resetSampleData,
   } = useSalesStore();
 
   const [showSplash, setShowSplash] = useState(true);
   const [activeTab, setActiveTab] = useState<AppTab>('home');
-  const [historyFilter, setHistoryFilter] = useState<'all' | 'due' | 'paid'>('all');
+  const [historyFilter, setHistoryFilter] = useState<HistoryStatusFilter>('all');
   const [voiceModalOpen, setVoiceModalOpen] = useState(false);
   const [slipModalOpen, setSlipModalOpen] = useState(false);
+  const [paymentModalOpen, setPaymentModalOpen] = useState(false);
+  const [paymentSaleId, setPaymentSaleId] = useState<string | null>(null);
+  const [selectedSaleId, setSelectedSaleId] = useState<string | null>(null);
   const [languagePickerOpen, setLanguagePickerOpen] = useState(false);
 
   const handleSplashComplete = useCallback(() => {
     setShowSplash(false);
   }, []);
 
-  const handleNavigateTab = (tab: AppTab, filter?: 'all' | 'due') => {
+  const handleNavigateTab = (tab: AppTab, filter?: HistoryStatusFilter) => {
     if (filter) {
       setHistoryFilter(filter);
     }
@@ -52,6 +58,9 @@ export function App() {
       setVoiceModalOpen(true);
     } else if (sheet === 'slip') {
       setSlipModalOpen(true);
+    } else if (sheet === 'payments') {
+      setPaymentSaleId(null);
+      setPaymentModalOpen(true);
     } else {
       setActiveTab('sales');
     }
@@ -95,6 +104,9 @@ export function App() {
   };
 
   const drafts = sales.filter((sale) => sale.status === 'draft');
+  const selectedSale: Sale | null = selectedSaleId
+    ? sales.find((s) => s.id === selectedSaleId) ?? null
+    : null;
 
   return (
     <div className="min-h-screen w-full bg-cream-200/70 sm:py-6 sm:px-4 flex items-stretch sm:items-center justify-center">
@@ -148,6 +160,7 @@ export function App() {
                   sales={sales}
                   filter={historyFilter}
                   onChangeFilter={setHistoryFilter}
+                  onSelectSale={(sale) => setSelectedSaleId(sale.id)}
                 />
               )}
 
@@ -171,15 +184,59 @@ export function App() {
             <VoiceSaleModal
               isOpen={voiceModalOpen}
               language={language}
+              sales={sales}
               onClose={() => setVoiceModalOpen(false)}
               onConfirmSave={(draft) => handleConfirmSave(draft)}
               onSaveDraft={(draft) => handleSaveDraft(draft)}
             />
 
+            <PaymentModal
+              isOpen={paymentModalOpen}
+              language={language}
+              sales={sales}
+              initialSaleId={paymentSaleId}
+              onSavePayment={(id, received, status) => {
+                updatePayment(id, received, status);
+              }}
+              onClose={() => {
+                setPaymentModalOpen(false);
+                setPaymentSaleId(null);
+              }}
+            />
+
+            <SaleDetailModal
+              sale={selectedSale}
+              language={language}
+              onClose={() => setSelectedSaleId(null)}
+              onOpenPayment={(saleId) => {
+                setSelectedSaleId(null);
+                setPaymentSaleId(saleId);
+                setPaymentModalOpen(true);
+              }}
+              onSaveEdit={(payload) => {
+                saveSale(payload);
+              }}
+              onDelete={(id) => {
+                deleteSale(id);
+                setSelectedSaleId(null);
+              }}
+            />
+
             <SlipModal
               isOpen={slipModalOpen}
               language={language}
+              sales={sales}
               onClose={() => setSlipModalOpen(false)}
+              onSaveNewSale={(payload) => {
+                saveSale(payload);
+                setHistoryFilter('all');
+                setActiveTab('history');
+              }}
+              onUpdateExistingSale={(payload) => {
+                saveSale(payload);
+                setHistoryFilter('all');
+                setActiveTab('history');
+              }}
             />
 
             <LanguagePickerModal

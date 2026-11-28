@@ -9,12 +9,19 @@ RUN npm ci
 COPY . .
 RUN npm run build
 
-# Stage 2: Serve static SPA cleanly via Nginx on port 3000
-FROM nginx:alpine
+# Stage 2: Run lightweight Node 20 backend + static server on port 3000
+FROM node:20-alpine AS runner
 
-COPY --from=builder /app/dist /usr/share/nginx/html
-COPY nginx.conf /etc/nginx/conf.d/default.conf
+WORKDIR /app
+ENV NODE_ENV=production
+ENV PORT=3000
+
+COPY --from=builder /app/package.json ./package.json
+COPY --from=builder /app/dist ./dist
+COPY --from=builder /app/server ./server
+
+RUN mkdir -p /app/data
 
 EXPOSE 3000
 
-CMD ["nginx", "-g", "daemon off;"]
+CMD ["node", "server/index.js"]

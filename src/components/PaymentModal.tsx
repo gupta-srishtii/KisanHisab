@@ -142,11 +142,11 @@ export function PaymentModal({
       role="dialog"
       aria-modal="true"
       onClick={onClose}
-      className="absolute inset-0 z-40 bg-stone-950/60 dark:bg-black/75 backdrop-blur-[2px] flex items-end justify-center"
+      className="fixed inset-0 z-40 bg-stone-950/60 dark:bg-black/75 backdrop-blur-[2px] flex items-end md:items-center justify-center p-0 md:p-6"
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-h-[92%] overflow-y-auto rounded-t-3xl bg-cream-50 dark:bg-forest-850 border-t-2 border-amber-300/70 dark:border-forest-700 p-5 pb-6 shadow-2xl space-y-4"
+        className="w-full md:max-w-lg max-h-[92dvh] md:max-h-[86dvh] overflow-y-auto rounded-t-3xl md:rounded-3xl bg-cream-50 dark:bg-forest-850 border-t-2 md:border-2 border-amber-300/70 dark:border-forest-700 p-5 pb-6 shadow-2xl space-y-4"
       >
         {/* Header */}
         <div className="flex items-center justify-between gap-2">
@@ -196,11 +196,11 @@ export function PaymentModal({
                 {confirmedSales.every(
                   (s) => s.status === 'paid' && s.actualReceived === s.expectedPayment
                 ) && (
-                  <div className="rounded-2xl bg-emerald-100 dark:bg-emerald-950/60 border border-emerald-300 dark:border-emerald-800 px-4 py-3 text-sm font-extrabold text-harvest-900 dark:text-emerald-200 flex items-center gap-2">
-                    <CheckCircle2 className="w-5 h-5 shrink-0" />
-                    {p.allSettled}
-                  </div>
-                )}
+                    <div className="rounded-2xl bg-emerald-100 dark:bg-emerald-950/60 border border-emerald-300 dark:border-emerald-800 px-4 py-3 text-sm font-extrabold text-harvest-900 dark:text-emerald-200 flex items-center gap-2">
+                      <CheckCircle2 className="w-5 h-5 shrink-0" />
+                      {p.allSettled}
+                    </div>
+                  )}
 
                 {confirmedSales.map((sale) => {
                   const balance = Math.max(0, sale.expectedPayment - sale.actualReceived);
@@ -212,10 +212,9 @@ export function PaymentModal({
                       key={sale.id}
                       type="button"
                       onClick={() => handleSelectSale(sale)}
-                      className={`w-full rounded-3xl bg-white dark:bg-forest-800 border-2 p-4 text-left shadow-sm active:scale-[0.98] transition flex items-center justify-between gap-3 ${
-                        isPaid
-                          ? 'border-stone-200 dark:border-forest-700 opacity-85'
-                          : isMismatch
+                      className={`w-full rounded-3xl bg-white dark:bg-forest-800 border-2 p-4 text-left shadow-sm active:scale-[0.98] transition flex items-center justify-between gap-3 ${isPaid
+                        ? 'border-stone-200 dark:border-forest-700 opacity-85'
+                        : isMismatch
                           ? 'border-red-300 dark:border-red-800/70'
                           : 'border-amberwarm-500/50 dark:border-amber-600/50'
                         }`}
@@ -228,10 +227,9 @@ export function PaymentModal({
                           {sale.buyerOrMandi} • {sale.saleDate}
                         </p>
                         <span
-                          className={`inline-block mt-1.5 px-2.5 py-0.5 rounded-full text-xs font-extrabold ${
-                            isPaid
-                              ? 'bg-emerald-100 dark:bg-emerald-950/60 text-harvest-800 dark:text-emerald-300'
-                              : isMismatch
+                          className={`inline-block mt-1.5 px-2.5 py-0.5 rounded-full text-xs font-extrabold ${isPaid
+                            ? 'bg-emerald-100 dark:bg-emerald-950/60 text-harvest-800 dark:text-emerald-300'
+                            : isMismatch
                               ? 'bg-red-100 dark:bg-red-950/50 text-red-800 dark:text-red-300'
                               : 'bg-amberwarm-100 dark:bg-amber-950/50 text-amberwarm-700 dark:text-amber-300'
                             }`}
@@ -249,9 +247,8 @@ export function PaymentModal({
                         </p>
                         {!isPaid && (
                           <p
-                            className={`text-sm font-extrabold mt-0.5 ${
-                              isMismatch ? 'text-red-700 dark:text-red-300' : 'text-amberwarm-700 dark:text-amber-300'
-                            }`}
+                            className={`text-sm font-extrabold mt-0.5 ${isMismatch ? 'text-red-700 dark:text-red-300' : 'text-amberwarm-700 dark:text-amber-300'
+                              }`}
                           >
                             {formatINR(balance)}
                           </p>
@@ -315,11 +312,10 @@ export function PaymentModal({
                   type="button"
                   onClick={handleVoiceAmount}
                   aria-label={p.speakAmountHint}
-                  className={`min-w-[60px] min-h-[60px] rounded-2xl flex items-center justify-center shadow transition active:scale-95 ${
-                    isListening
-                      ? 'bg-red-600 text-white'
-                      : 'bg-harvest-700 dark:bg-harvest-600 text-white'
-                  }`}
+                  className={`min-w-[60px] min-h-[60px] rounded-2xl flex items-center justify-center shadow transition active:scale-95 ${isListening
+                    ? 'bg-red-600 text-white'
+                    : 'bg-harvest-700 dark:bg-harvest-600 text-white'
+                    }`}
                 >
                   {isListening ? (
                     <MicOff className="w-6 h-6" />
@@ -344,22 +340,20 @@ export function PaymentModal({
                 <button
                   type="button"
                   onClick={() => setDiffMode('partial')}
-                  className={`min-h-[52px] rounded-2xl px-2.5 text-xs font-extrabold border-2 transition ${
-                    diffMode === 'partial'
-                      ? 'bg-amberwarm-500 text-stone-950 border-amberwarm-600'
-                      : 'bg-white dark:bg-forest-800 text-stone-700 dark:text-forest-200 border-stone-200 dark:border-forest-700'
-                  }`}
+                  className={`min-h-[52px] rounded-2xl px-2.5 text-xs font-extrabold border-2 transition ${diffMode === 'partial'
+                    ? 'bg-amberwarm-500 text-stone-950 border-amberwarm-600'
+                    : 'bg-white dark:bg-forest-800 text-stone-700 dark:text-forest-200 border-stone-200 dark:border-forest-700'
+                    }`}
                 >
                   {p.partialChoice}
                 </button>
                 <button
                   type="button"
                   onClick={() => setDiffMode('mismatch')}
-                  className={`min-h-[52px] rounded-2xl px-2.5 text-xs font-extrabold border-2 transition ${
-                    diffMode === 'mismatch'
-                      ? 'bg-red-600 text-white border-red-700'
-                      : 'bg-white dark:bg-forest-800 text-stone-700 dark:text-forest-200 border-stone-200 dark:border-forest-700'
-                  }`}
+                  className={`min-h-[52px] rounded-2xl px-2.5 text-xs font-extrabold border-2 transition ${diffMode === 'mismatch'
+                    ? 'bg-red-600 text-white border-red-700'
+                    : 'bg-white dark:bg-forest-800 text-stone-700 dark:text-forest-200 border-stone-200 dark:border-forest-700'
+                    }`}
                 >
                   {p.mismatchChoice}
                 </button>
@@ -368,10 +362,9 @@ export function PaymentModal({
 
             {/* Simple Visual Comparison Card */}
             <div
-              className={`rounded-3xl border-2 p-4 space-y-1.5 ${
-                derivedStatus === 'paid'
-                  ? 'bg-emerald-50 dark:bg-emerald-950/45 border-emerald-400 dark:border-emerald-700'
-                  : derivedStatus === 'mismatch'
+              className={`rounded-3xl border-2 p-4 space-y-1.5 ${derivedStatus === 'paid'
+                ? 'bg-emerald-50 dark:bg-emerald-950/45 border-emerald-400 dark:border-emerald-700'
+                : derivedStatus === 'mismatch'
                   ? 'bg-red-50 dark:bg-red-950/40 border-red-300 dark:border-red-800'
                   : 'bg-amberwarm-50 dark:bg-amber-950/35 border-amberwarm-500/40 dark:border-amber-600/45'
                 }`}
@@ -389,8 +382,8 @@ export function PaymentModal({
                     derivedStatus === 'paid'
                       ? 'text-harvest-900 dark:text-emerald-200'
                       : derivedStatus === 'mismatch'
-                      ? 'text-red-900 dark:text-red-200'
-                      : 'text-amberwarm-700 dark:text-amber-200'
+                        ? 'text-red-900 dark:text-red-200'
+                        : 'text-amberwarm-700 dark:text-amber-200'
                   }
                 >
                   {derivedStatus === 'paid'

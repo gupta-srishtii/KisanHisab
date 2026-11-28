@@ -229,11 +229,11 @@ export function SlipModal({
       role="dialog"
       aria-modal="true"
       onClick={onClose}
-      className="absolute inset-0 z-40 bg-stone-950/60 dark:bg-black/75 backdrop-blur-[2px] flex items-end justify-center"
+      className="fixed inset-0 z-40 bg-stone-950/60 dark:bg-black/75 backdrop-blur-[2px] flex items-end md:items-center justify-center p-0 md:p-6"
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-h-[92%] overflow-y-auto rounded-t-3xl bg-cream-50 dark:bg-forest-850 border-t-2 border-amber-300/70 dark:border-forest-700 p-5 pb-6 shadow-2xl space-y-4"
+        className="w-full md:max-w-xl max-h-[92dvh] md:max-h-[86dvh] overflow-y-auto rounded-t-3xl md:rounded-3xl bg-cream-50 dark:bg-forest-850 border-t-2 md:border-2 border-amber-300/70 dark:border-forest-700 p-5 pb-6 shadow-2xl space-y-4"
       >
         {/* Header */}
         <div className="flex items-center justify-between gap-3">

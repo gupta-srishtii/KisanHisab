@@ -42,11 +42,11 @@ export function LanguagePickerModal({
       role="dialog"
       aria-modal="true"
       onClick={onClose}
-      className="absolute inset-0 z-50 bg-stone-950/60 dark:bg-black/75 backdrop-blur-[2px] flex items-end justify-center"
+      className="fixed inset-0 z-50 bg-stone-950/60 dark:bg-black/75 backdrop-blur-[2px] flex items-end md:items-center justify-center p-0 md:p-6"
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-h-[88%] overflow-y-auto rounded-t-3xl bg-cream-50 dark:bg-forest-850 border-t-2 border-amber-300/70 dark:border-forest-700 p-5 pb-6 shadow-2xl space-y-4"
+        className="w-full md:max-w-lg max-h-[88dvh] overflow-y-auto rounded-t-3xl md:rounded-3xl bg-cream-50 dark:bg-forest-850 border-t-2 md:border-2 border-amber-300/70 dark:border-forest-700 p-5 pb-6 shadow-2xl space-y-4"
       >
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2.5">
@@ -76,11 +76,10 @@ export function LanguagePickerModal({
                 key={option.id}
                 type="button"
                 onClick={() => handlePick(option.id)}
-                className={`min-h-[64px] rounded-2xl px-4 border-2 flex items-center justify-between transition active:scale-[0.97] ${
-                  active
-                    ? 'bg-harvest-700 dark:bg-harvest-600 text-white border-harvest-700 dark:border-emerald-500 shadow-md'
-                    : 'bg-white dark:bg-forest-800 text-stone-900 dark:text-forest-50 border-stone-200 dark:border-forest-700 hover:border-harvest-600/40'
-                }`}
+                className={`min-h-[64px] rounded-2xl px-4 border-2 flex items-center justify-between transition active:scale-[0.97] ${active
+                  ? 'bg-harvest-700 dark:bg-harvest-600 text-white border-harvest-700 dark:border-emerald-500 shadow-md'
+                  : 'bg-white dark:bg-forest-800 text-stone-900 dark:text-forest-50 border-stone-200 dark:border-forest-700 hover:border-harvest-600/40'
+                  }`}
               >
                 <span className="text-lg font-extrabold">{option.nativeName}</span>
                 {active && <Check className="w-5 h-5 shrink-0" strokeWidth={2.8} />}

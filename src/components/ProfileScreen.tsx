@@ -80,10 +80,12 @@ export function ProfileScreen({
   const isDark = theme === 'dark';
 
   return (
-    <div className="px-4 py-5 space-y-4">
-      <h1 className="text-xl font-extrabold text-stone-900 dark:text-forest-50">
+    <div className="py-3 md:py-4 space-y-4">
+      <h1 className="text-2xl font-extrabold text-stone-900 dark:text-forest-50">
         {t.profile.title}
       </h1>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
 
       {/* CARD 1: ACCOUNT (+91 Phone Badge + Optional Editable Farmer Name) */}
       <section className="rounded-3xl bg-white dark:bg-forest-850 border border-stone-200 dark:border-forest-700 p-4 shadow-sm space-y-3.5">
@@ -236,7 +238,7 @@ export function ProfileScreen({
       </section>
 
       {/* CARD 3: DATA & ACCOUNT (Load Demo Data, Clear All Data, Log Out) */}
-      <section className="rounded-3xl bg-white dark:bg-forest-850 border border-stone-200 dark:border-forest-700 p-4 shadow-sm space-y-2.5">
+      <section className="md:col-span-2 rounded-3xl bg-white dark:bg-forest-850 border border-stone-200 dark:border-forest-700 p-4 shadow-sm space-y-2.5">
         <p className="text-xs font-extrabold uppercase tracking-wider text-stone-500 dark:text-forest-200 px-1">
           {copy.profileDataAccountHeading}
         </p>
@@ -247,60 +249,63 @@ export function ProfileScreen({
           </p>
         )}
 
-        <button
-          type="button"
-          onClick={handleLoadDemo}
-          className="w-full min-h-[56px] rounded-2xl bg-amberwarm-50 dark:bg-amber-950/30 hover:bg-amberwarm-100 dark:hover:bg-amber-950/50 border border-amberwarm-500/35 dark:border-amber-500/35 px-4 flex items-center justify-center gap-2.5 text-sm font-extrabold text-stone-900 dark:text-amber-100 active:scale-[0.99] transition"
-        >
-          <Database className="w-5 h-5 text-amberwarm-700 dark:text-amber-300 shrink-0" />
-          <span>{copy.profileLoadDemoBtn}</span>
-        </button>
-
-        {!confirmClear ? (
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5">
           <button
             type="button"
-            onClick={() => {
-              setConfirmClear(true);
-              setStatusMessage(null);
-            }}
-            className="w-full min-h-[56px] rounded-2xl bg-red-50 dark:bg-red-950/35 hover:bg-red-100 dark:hover:bg-red-950/55 border border-red-200 dark:border-red-900/60 px-4 flex items-center justify-center gap-2.5 text-sm font-extrabold text-red-700 dark:text-red-300 active:scale-[0.99] transition"
+            onClick={handleLoadDemo}
+            className="w-full min-h-[56px] rounded-2xl bg-amberwarm-50 dark:bg-amber-950/30 hover:bg-amberwarm-100 dark:hover:bg-amber-950/50 border border-amberwarm-500/35 dark:border-amber-500/35 px-4 flex items-center justify-center gap-2.5 text-sm font-extrabold text-stone-900 dark:text-amber-100 active:scale-[0.99] transition"
           >
-            <Trash2 className="w-5 h-5 shrink-0" />
-            <span>{copy.profileClearAllBtn}</span>
+            <Database className="w-5 h-5 text-amberwarm-700 dark:text-amber-300 shrink-0" />
+            <span>{copy.profileLoadDemoBtn}</span>
           </button>
-        ) : (
-          <div className="rounded-2xl bg-red-50 dark:bg-red-950/35 border border-red-300 dark:border-red-900/70 p-3 space-y-2.5">
-            <p className="text-xs font-extrabold text-red-800 dark:text-red-200 text-center">
-              {copy.profileClearConfirmPrompt}
-            </p>
-            <div className="grid grid-cols-2 gap-2">
-              <button
-                type="button"
-                onClick={handleClearConfirm}
-                className="min-h-[48px] rounded-xl bg-red-600 text-white text-xs font-extrabold"
-              >
-                {copy.profileClearConfirmYes}
-              </button>
-              <button
-                type="button"
-                onClick={() => setConfirmClear(false)}
-                className="min-h-[48px] rounded-xl bg-white dark:bg-forest-800 border border-stone-300 dark:border-forest-700 text-stone-800 dark:text-forest-50 text-xs font-extrabold"
-              >
-                {copy.profileClearCancel}
-              </button>
-            </div>
-          </div>
-        )}
 
-        <button
-          type="button"
-          onClick={onLogout}
-          className="w-full min-h-[56px] rounded-2xl bg-cream-100 dark:bg-forest-800 hover:bg-cream-200 dark:hover:bg-forest-700 border border-stone-200 dark:border-forest-700 px-4 flex items-center justify-center gap-2.5 text-sm font-extrabold text-stone-800 dark:text-forest-50 active:scale-[0.99] transition"
-        >
-          <LogOut className="w-5 h-5 text-harvest-700 dark:text-emerald-400 shrink-0" />
-          <span>{t.profile.logoutBtn}</span>
-        </button>
+          {!confirmClear ? (
+            <button
+              type="button"
+              onClick={() => {
+                setConfirmClear(true);
+                setStatusMessage(null);
+              }}
+              className="w-full min-h-[56px] rounded-2xl bg-red-50 dark:bg-red-950/35 hover:bg-red-100 dark:hover:bg-red-950/55 border border-red-200 dark:border-red-900/60 px-4 flex items-center justify-center gap-2.5 text-sm font-extrabold text-red-700 dark:text-red-300 active:scale-[0.99] transition"
+            >
+              <Trash2 className="w-5 h-5 shrink-0" />
+              <span>{copy.profileClearAllBtn}</span>
+            </button>
+          ) : (
+            <div className="rounded-2xl bg-red-50 dark:bg-red-950/35 border border-red-300 dark:border-red-900/70 p-3 space-y-2.5">
+              <p className="text-xs font-extrabold text-red-800 dark:text-red-200 text-center">
+                {copy.profileClearConfirmPrompt}
+              </p>
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={handleClearConfirm}
+                  className="min-h-[48px] rounded-xl bg-red-600 text-white text-xs font-extrabold"
+                >
+                  {copy.profileClearConfirmYes}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setConfirmClear(false)}
+                  className="min-h-[48px] rounded-xl bg-white dark:bg-forest-800 border border-stone-300 dark:border-forest-700 text-stone-800 dark:text-forest-50 text-xs font-extrabold"
+                >
+                  {copy.profileClearCancel}
+                </button>
+              </div>
+            </div>
+          )}
+
+          <button
+            type="button"
+            onClick={onLogout}
+            className="w-full min-h-[56px] rounded-2xl bg-cream-100 dark:bg-forest-800 hover:bg-cream-200 dark:hover:bg-forest-700 border border-stone-200 dark:border-forest-700 px-4 flex items-center justify-center gap-2.5 text-sm font-extrabold text-stone-800 dark:text-forest-50 active:scale-[0.99] transition"
+          >
+            <LogOut className="w-5 h-5 text-harvest-700 dark:text-emerald-400 shrink-0" />
+            <span>{t.profile.logoutBtn}</span>
+          </button>
+        </div>
       </section>
+      </div>
     </div>
   );
 }

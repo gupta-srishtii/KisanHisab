@@ -1,27 +1,31 @@
 # KisanHisab Architecture
 
-KisanHisab is a 100% client-side, zero-secret-key React + TypeScript Single Page Application built with Vite and served in production via Nginx on port `3000`.
+KisanHisab is a zero-secret-key React + TypeScript Single Page Application paired with a lightweight zero-dependency Node 20 / Vercel Serverless API (`/api/health`, `/api/tts`, `/api/sales`) on port `3000`.
 
 ---
 
 ## 1. File-by-File Module Map
 
-### Root & Container Configuration
-- `Dockerfile` — 2-stage build: `node:20-alpine` builds `dist/`; `nginx:alpine` serves static files on port `3000`.
+### Root, Backend & Serverless Configuration
+- `Dockerfile` — 2-stage `node:20-alpine` build: builds `dist/` in Stage 1 and runs `node server/index.js` on port `3000` in Stage 2.
 - `docker-compose.yml` — Builds `.` and binds `"3000:3000"` with zero `.env` requirements.
-- `nginx.conf` — Configures Nginx on port `3000` with immutable asset caching and `try_files $uri $uri/ /index.html;` SPA fallback.
-- `.dockerignore` & `.gitignore` — Excludes `node_modules`, `dist`, `.git`, `.env*`, and OS/editor temp files.
-- `vite.config.ts` — Binds Vite dev and preview servers to `0.0.0.0:3000`.
+- `server/index.js` — Pure Node 20 HTTP server (`http`, `fs`, `path`, `url`) serving `dist/` with MIME types & SPA fallback, `GET /api/health`, `GET /api/tts`, and `GET/PUT /api/sales?phone=` backed by `data/sales.json`.
+- `server/ttsHelper.js` — Shared 9-language TTS helper calling Google Translate TTS MP3 synthesis with browser headers (zero API keys).
+- `server/phoneValidation.js` — Shared Indian mobile validator (`6–9` prefix, junk/sequential dummy number rejection).
+- `api/tts.js`, `api/health.js` & `vercel.json` — Vercel serverless endpoints for `/api/tts` and `/api/health` plus SPA fallback rewrites.
+- `.dockerignore` & `.gitignore` — Excludes `node_modules`, `dist`, `data`, `.git`, `.env*`, and OS/editor temp files.
+- `vite.config.ts` — Binds Vite dev and preview servers to `0.0.0.0:3000` and includes lightweight dev middleware for `/api/health` and `/api/tts`.
 - `tailwind.config.js`, `postcss.config.js`, `tsconfig*.json`, `index.html`.
 
 ### Application Source (`src/`)
-- `src/main.tsx` & `src/App.tsx` — Entry point, splash/onboarding gate, 4-tab layout, and modal orchestration.
-- `src/types/sale.ts` — Core `Sale`, `SaleDeductions`, `SaleUnit`, `SaleStatus`, `AppLanguage`, and `AppTab` TypeScript definitions.
-- `src/data/sampleSales.ts` — 4 pre-seeded realistic Indian mandi sales (*Gehun - Paid*, *Dhaan - Partial*, *Sarson - Pending*, *Chana - Mismatch*).
-- `src/store/salesStore.ts` — Reactive `useSyncExternalStore`-backed `localStorage` store (`saveSale`, `updatePayment`, `deleteSale`, `resetSampleData`, `completeOnboarding`, `logout`, `setLanguage`).
-- `src/i18n/translations.ts` & `src/i18n/phase3Translations.ts` — Full 9-language UI strings, crop names, and native-script TTS prompts.
+- `src/main.tsx` & `src/App.tsx` — Entry point, fullscreen splash/onboarding gate, responsive mobile-to-desktop shell (`max-w-5xl` on `md:`+), theme wiring, and modal orchestration.
+- `src/types/sale.ts` — Core `Sale`, `SaleDeductions`, `SaleUnit`, `SaleStatus`, `AppLanguage`, `AppTab`, and `AppTheme` TypeScript definitions.
+- `src/data/sampleSales.ts` — Optional realistic Indian mandi sample sales (loaded only if explicitly requested in Profile).
+- `src/store/salesStore.ts` — Reactive `useSyncExternalStore`-backed offline-first store scoped by phone number in `localStorage` with background `/api/sales?phone=` synchronization and `theme`/`autoSpeak` preferences.
+- `src/i18n/translations.ts`, `src/i18n/phase3Translations.ts` & `src/i18n/emptyStateTranslations.ts` — Full 9-language UI strings, empty states, Profile controls, voice status copy, and phone validation errors.
+- `src/utils/phoneValidation.ts` — Strict `validateIndianMobile()` & `XXXXX XXXXX` visual formatter matching backend rules.
 - `src/utils/calculations.ts` — Pure math engine (`calculateSaleTotals`, `buildConfirmationSummary`, `formatINRPlain`).
-- `src/utils/speech.ts` — Browser Web Speech API (`SpeechRecognition`) and `speechSynthesis` voice caching & regional voice selection.
+- `src/utils/speech.ts` — Browser Web Speech API (`SpeechRecognition`) + sequential `/api/tts` native-language MP3 chunk playback with cancellation and strict regional-only offline fallback (`useIsSpeaking`, `speakText`, `stopSpeaking`).
 - `src/utils/voiceParser.ts` — Natural Hindi/Hinglish/English/regional parser for crops, spoken Hindi number words, Indic numerals, deductions, dates, voice confirmations, and field corrections.
 - `src/utils/voiceQA.ts` — Question vs. sale intent detector (`detectVoiceIntent`) and offline ledger Q&A engine (`answerVoiceQuestion`).
 - `src/utils/slipOcr.ts` — `tesseract.js` in-browser OCR runner, receipt field parser, and HTML canvas Sample Mandi Slip generator.
@@ -68,11 +72,11 @@ KisanHisab is a 100% client-side, zero-secret-key React + TypeScript Single Page
 1. **Speech-to-Text (`src/utils/speech.ts`)**: Uses `SpeechRecognition || webkitSpeechRecognition` configured to the active regional BCP-47 locale (`hi-IN` for Hindi & Hinglish, `en-IN`, `pa-IN`, `mr-IN`, `gu-IN`, `ta-IN`, `te-IN`, `bn-IN`).
 2. **Intent Routing (`src/utils/voiceQA.ts`)**: `detectVoiceIntent()` checks incoming transcripts for question markers/interrogatives (`kitni`, `baaki`, `pichli baar`, `last`, `total`, `?`, etc.) to route seamlessly between **Ask Hisaab** Q&A and **Record Sale** extraction.
 3. **Deterministic Parsing (`src/utils/voiceParser.ts`)**: Converts Indic digits (`०-९`, `੦-੯`, etc.) and spoken Hindi number words (`bees`, `do hazaar chaar sau`, `ek hazaar`) into numbers, extracts deductions and received amounts first so spans never collide with quantity or rate, and leaves missing required fields (`crop`, `quantity`, `ratePerUnit`) unset for targeted follow-ups.
-4. **Regional Text-to-Speech (`src/utils/speech.ts`)**:
-   - Caches `window.speechSynthesis.getVoices()` and refreshes on `voiceschanged`.
-   - Scores exact regional locale matches (`*-IN`) preferring Google/Microsoft natural voices, then prefix matches.
-   - For **Hinglish**, always passes **Devanagari Hindi** text with a `hi-IN` voice so summaries are spoken naturally instead of in an English accent.
-   - If the host OS lacks a specific regional voice (e.g., Punjabi/Gujarati on desktop Windows), falls back cleanly to `hi-IN` or `en-IN` and surfaces a subtle one-line notice.
+4. **Zero-Key Native Text-to-Speech (`src/utils/speech.ts` + `/api/tts`)**:
+   - Splits speech cleanly on sentence boundaries into <= 160-character chunks and plays native `audio/mpeg` streams sequentially via `/api/tts` (Node 20 server, Vite dev middleware, or Vercel serverless functions).
+   - For **Hinglish**, always routes **Devanagari Hindi** text to `/api/tts?lang=hi` so it speaks clear Hindi instead of accented English.
+   - Tracks playback sessions and revokes object URLs immediately on close, mute, or new speech so audio never overlaps.
+   - If `/api/tts` fails offline, falls back to `window.speechSynthesis` strictly when a matching regional language voice exists (never assigning an English voice to non-English Indian text).
 
 ---
 
@@ -84,7 +88,7 @@ KisanHisab is a 100% client-side, zero-secret-key React + TypeScript Single Page
 
 ---
 
-## 5. `localStorage` & Docker Deployment
+## 5. Offline-First Persistence & Deployment
 
-- **Client Persistence**: Sales (`kisanhisab_sales_v1`), active language (`kisanhisab_language_v1`), phone number (`kisanhisab_phone_v1`), and onboarding flag (`kisanhisab_onboarding_done_v1`) persist locally in `localStorage`. Sample sales seed only when `kisanhisab_sales_v1` is absent.
-- **Docker + Nginx**: `docker compose up --build` compiles static assets in `node:20-alpine` and serves them via `nginx:alpine` on port `3000` in under a second with zero environment variables or external API dependencies.
+- **Client + Optional Backend Sync**: Sales (`kisanhisab_sales_<phone>`), active language (`kisanhisab_language_v1`), farmer name, onboarding flag, dark theme (`kisanhisab_theme_v1`), and auto-speak toggle (`kisanhisab_autospeak_v1`) persist locally in `localStorage`. When running the Docker Node 20 backend, `GET/PUT /api/sales?phone=` syncs verified user ledgers to `data/sales.json` in the background.
+- **Docker + Node 20 / Vercel**: `docker compose up --build` builds static assets and runs `node server/index.js` on port `3000` with zero secret keys; Vercel deployments serve static `dist/` plus `api/tts.js` and `api/health.js`.

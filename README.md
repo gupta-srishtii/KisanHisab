@@ -22,9 +22,11 @@ KisanHisab is designed specifically for **low-literacy, voice-first farmers** wh
 
 ## Working Features
 
-- **Cinematic Parting-Leaf Splash Intro**: Smooth 2.5-second opening animation revealing a golden-hour farm sunrise with tap-to-skip.
-- **9-Language Onboarding & Simple Phone Login**: First-launch picker in native script (`हिन्दी`, `Hinglish`, `English`, `ਪੰਜਾਬੀ`, `मराठी`, `ગુજરાતી`, `தமிழ்`, `తెలుగు`, `বাংলা`) with spoken welcome greetings and `+91` 10-digit local login.
-- **Voice Sale Recording & Spoken Confirmation**: Live Web Speech API capture (`hi-IN`, `en-IN`, `pa-IN`, `mr-IN`, `gu-IN`, `ta-IN`, `te-IN`, `bn-IN`), Hindi/Hinglish/English/regional number & crop parsing, targeted missing-field follow-ups, voice or inline corrections, and Devanagari Hindi TTS for Hinglish.
+- **Cinematic Parting-Leaf Splash Intro**: Smooth ~2.4-second layered sunrise and parting-leaf opening animation.
+- **9-Language Onboarding & Strict Indian Mobile Login**: First-launch picker in native script (`हिन्दी`, `Hinglish`, `English`, `ਪੰਜਾਬੀ`, `मराठी`, `ગુજરાતી`, `தமிழ்`, `తెలుగు`, `বাংলা`) with spoken welcome greetings, formatted `XXXXX XXXXX` `+91` input, and strict 10-digit (`6–9` prefix + anti-dummy pattern) validation.
+- **Zero-Key Native 9-Language TTS + Voice Recording**: Live Web Speech API capture plus native-language MP3 speech synthesis via `/api/tts` (Node 20 backend, Vite dev middleware, and Vercel serverless functions), Devanagari Hindi voice output for Hinglish, animated listening/speaking wave indicators with Stop/Replay, and targeted missing-field follow-ups.
+- **Responsive Phone, Tablet & Desktop UI + Dark Mode**: Edge-to-edge mobile layout with bottom navigation (`< 768px`), responsive `max-w-5xl` web layout with top-bar navigation (`md:`+), responsive modals, and persistent Warm Forest dark mode + optional Auto-Speak toggle in Profile.
+- **Offline-First Sync (`localStorage` + Node Backend)**: Instant per-user `localStorage` persistence synchronized in the background with `/api/sales?phone=...` (`data/sales.json`) when running the Docker/Node backend.
 - **Ask Hisaab (Voice Q&A)**: Auto-detects questions vs. new sales from the Home mic button and answers total sales, expected payments, total deductions, last crop price, and pending payments both on-screen and aloud.
 - **Expected vs. Actual Payment Tracking**: Prioritizes pending, partial, and mismatch sales, lets farmers speak or type actual received amounts, and compares Paid / Partial / Differs from Expected.
 - **Searchable, Filterable History**: Search by crop, mandi, or amount; filter by status, crop, and date (`All time` / `Last 7 days` / `Last 30 days`); listen to any record aloud; edit or delete with confirmation.
@@ -43,7 +45,7 @@ KisanHisab is designed specifically for **low-literacy, voice-first farmers** wh
 docker compose up --build
 ```
 
-Serves the production Nginx bundle immediately at **http://localhost:3000**.
+Runs the 2-stage Node 20 backend + production bundle on **http://localhost:3000** (`/api/health`, `/api/tts`, `/api/sales`).
 
 ### Option 2: Local Development
 
@@ -52,7 +54,7 @@ npm install
 npm run dev
 ```
 
-Runs the Vite dev server at **http://localhost:3000**.
+Runs the Vite dev server + `/api/tts` middleware at **http://localhost:3000**.
 
 ---
 
@@ -60,23 +62,26 @@ Runs the Vite dev server at **http://localhost:3000**.
 
 ```text
 KisanHisab/
+├── api/                         # Vercel serverless functions (/api/tts, /api/health)
+├── server/                      # Pure Node 20 backend (static dist/, /api/tts, /api/sales, validation)
 ├── docs/
 │   ├── ABOUT.md                 # Farmer problem, user profile & product guardrails
 │   ├── ARCHITECTURE.md          # File map, data model, STT/TTS, OCR & Docker setup
 │   └── IMPLEMENTATION_PLAN.md   # Phase 1-4 summary & post-hackathon pilot roadmap
 ├── src/
 │   ├── components/              # Splash, Onboarding, Home, VoiceSaleModal, Payment, History, Slip, Profile
-│   ├── data/                    # Pre-seeded realistic Indian mandi sample sales
-│   ├── i18n/                    # 9-language translations & native TTS/STT metadata
-│   ├── store/                   # Reactive localStorage ledger store
-│   ├── types/                   # TypeScript Sale & AppLanguage models
-│   ├── utils/                   # Calculations, Web Speech STT/TTS, parser, voice Q&A & tesseract.js OCR
+│   ├── data/                    # Optional realistic Indian mandi sample sales
+│   ├── i18n/                    # 9-language UI strings & empty/profile/validation copy
+│   ├── store/                   # Offline-first localStorage + background /api/sales sync store
+│   ├── styles/                  # Splash animation CSS keyframes
+│   ├── types/                   # TypeScript Sale, AppLanguage & AppTheme models
+│   ├── utils/                   # Calculations, phone validation, /api/tts audio & STT, parser, Q&A & OCR
 │   ├── App.tsx
 │   ├── main.tsx
 │   └── index.css
-├── Dockerfile                   # 2-stage Node 20 builder + Nginx Alpine (port 3000)
+├── Dockerfile                   # 2-stage Node 20 build running node server/index.js (port 3000)
 ├── docker-compose.yml           # Exposes 3000:3000 with zero env secrets
-├── nginx.conf                   # SPA fallback + asset caching on port 3000
+├── vercel.json                  # Vercel SPA + /api/* routing
 ├── .dockerignore
 ├── .gitignore
 ├── .env.example

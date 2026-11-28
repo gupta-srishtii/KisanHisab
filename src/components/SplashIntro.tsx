@@ -32,7 +32,7 @@ export function SplashIntro({ language, onComplete }: SplashIntroProps) {
     <div
       role="dialog"
       aria-label="KisanHisab Welcome"
-      className={`absolute inset-0 z-50 overflow-hidden select-none transition-opacity duration-500 ease-out ${
+      className={`fixed inset-0 z-50 overflow-hidden select-none transition-opacity duration-500 ease-out ${
         fadingOut ? 'opacity-0 pointer-events-none' : 'opacity-100'
       }`}
     >

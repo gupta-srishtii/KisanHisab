@@ -21,7 +21,7 @@ export function BottomNav({ activeTab, language, onSelectTab }: BottomNavProps) 
   return (
     <nav
       aria-label="Primary"
-      className="sticky bottom-0 z-30 bg-cream-50/95 dark:bg-forest-900/95 backdrop-blur-md border-t border-stone-200 dark:border-forest-700 px-2 py-1.5 transition-colors"
+      className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-cream-50/95 dark:bg-forest-900/95 backdrop-blur-md border-t border-stone-200 dark:border-forest-700 px-2 py-1.5 transition-colors"
     >
       <div className="grid grid-cols-4 gap-1.5">
         {items.map(({ id, label, Icon }) => {

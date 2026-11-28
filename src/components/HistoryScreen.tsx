@@ -139,21 +139,50 @@ export function HistoryScreen({
   ];
 
   return (
-    <div className="px-4 py-4 space-y-3.5">
+    <div className="py-2 md:py-4 space-y-4">
       <h1 className="text-2xl font-extrabold text-stone-900 dark:text-forest-50">
         {t.history.title}
       </h1>
 
-      {/* Simple Search Bar */}
-      <div className="flex items-center rounded-2xl bg-white dark:bg-forest-850 border-2 border-stone-200 dark:border-forest-700 focus-within:border-harvest-700 dark:focus-within:border-emerald-400 px-3.5 shadow-sm">
-        <Search className="w-5 h-5 text-stone-400 dark:text-forest-200 shrink-0" />
-        <input
-          type="search"
-          value={searchQuery}
-          onChange={(e) => setSearchQuery(e.target.value)}
-          placeholder={h3.searchPlaceholder}
-          className="w-full min-h-[50px] bg-transparent pl-2.5 text-sm font-bold text-stone-900 dark:text-forest-50 placeholder:text-stone-400 dark:placeholder:text-forest-200/70 focus:outline-none"
-        />
+      {/* Search + Crop & Date Selectors responsive row */}
+      <div className="grid grid-cols-1 md:grid-cols-12 gap-2.5">
+        <div className="md:col-span-6 flex items-center rounded-2xl bg-white dark:bg-forest-850 border-2 border-stone-200 dark:border-forest-700 focus-within:border-harvest-700 dark:focus-within:border-emerald-400 px-3.5 shadow-sm">
+          <Search className="w-5 h-5 text-stone-400 dark:text-forest-200 shrink-0" />
+          <input
+            type="search"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder={h3.searchPlaceholder}
+            className="w-full min-h-[50px] bg-transparent pl-2.5 text-sm font-bold text-stone-900 dark:text-forest-50 placeholder:text-stone-400 dark:placeholder:text-forest-200/70 focus:outline-none"
+          />
+        </div>
+
+        <div className="md:col-span-6 grid grid-cols-2 gap-2">
+          <select
+            aria-label="Filter by crop"
+            value={cropFilter}
+            onChange={(e) => setCropFilter(e.target.value)}
+            className="min-h-[50px] rounded-2xl border-2 border-stone-200 dark:border-forest-700 bg-white dark:bg-forest-850 px-3 text-xs font-extrabold text-stone-800 dark:text-forest-50 focus:border-harvest-700 dark:focus:border-emerald-400 focus:outline-none"
+          >
+            <option value="all">{h3.allCrops}</option>
+            {uniqueCrops.map((crop) => (
+              <option key={crop} value={crop}>
+                {getCropDisplayName(crop, language)}
+              </option>
+            ))}
+          </select>
+
+          <select
+            aria-label="Filter by date"
+            value={dateRange}
+            onChange={(e) => setDateRange(e.target.value as 'all' | '7d' | '30d')}
+            className="min-h-[50px] rounded-2xl border-2 border-stone-200 dark:border-forest-700 bg-white dark:bg-forest-850 px-3 text-xs font-extrabold text-stone-800 dark:text-forest-50 focus:border-harvest-700 dark:focus:border-emerald-400 focus:outline-none"
+          >
+            <option value="all">{h3.allTime}</option>
+            <option value="7d">{h3.last7Days}</option>
+            <option value="30d">{h3.last30Days}</option>
+          </select>
+        </div>
       </div>
 
       {/* Large Scrollable Status Filter Pills */}
@@ -165,11 +194,10 @@ export function HistoryScreen({
               key={item.id}
               type="button"
               onClick={() => onChangeFilter(item.id)}
-              className={`min-h-[48px] px-4 rounded-2xl text-xs sm:text-sm font-extrabold border-2 whitespace-nowrap shrink-0 transition active:scale-95 ${
-                active
-                  ? 'bg-harvest-700 dark:bg-harvest-600 text-white border-harvest-700 dark:border-emerald-500 shadow-sm'
-                  : 'bg-white dark:bg-forest-850 text-stone-700 dark:text-forest-200 border-stone-200 dark:border-forest-700'
-              }`}
+              className={`min-h-[48px] px-4 rounded-2xl text-xs sm:text-sm font-extrabold border-2 whitespace-nowrap shrink-0 transition active:scale-95 ${active
+                ? 'bg-harvest-700 dark:bg-harvest-600 text-white border-harvest-700 dark:border-emerald-500 shadow-sm'
+                : 'bg-white dark:bg-forest-850 text-stone-700 dark:text-forest-200 border-stone-200 dark:border-forest-700'
+                }`}
             >
               {item.label}
             </button>
@@ -177,37 +205,9 @@ export function HistoryScreen({
         })}
       </div>
 
-      {/* Compact Crop & Date Selectors */}
-      <div className="grid grid-cols-2 gap-2">
-        <select
-          aria-label="Filter by crop"
-          value={cropFilter}
-          onChange={(e) => setCropFilter(e.target.value)}
-          className="min-h-[46px] rounded-2xl border-2 border-stone-200 dark:border-forest-700 bg-white dark:bg-forest-850 px-3 text-xs font-extrabold text-stone-800 dark:text-forest-50 focus:border-harvest-700 dark:focus:border-emerald-400 focus:outline-none"
-        >
-          <option value="all">{h3.allCrops}</option>
-          {uniqueCrops.map((crop) => (
-            <option key={crop} value={crop}>
-              {getCropDisplayName(crop, language)}
-            </option>
-          ))}
-        </select>
-
-        <select
-          aria-label="Filter by date"
-          value={dateRange}
-          onChange={(e) => setDateRange(e.target.value as 'all' | '7d' | '30d')}
-          className="min-h-[46px] rounded-2xl border-2 border-stone-200 dark:border-forest-700 bg-white dark:bg-forest-850 px-3 text-xs font-extrabold text-stone-800 dark:text-forest-50 focus:border-harvest-700 dark:focus:border-emerald-400 focus:outline-none"
-        >
-          <option value="all">{h3.allTime}</option>
-          <option value="7d">{h3.last7Days}</option>
-          <option value="30d">{h3.last30Days}</option>
-        </select>
-      </div>
-
       {/* Sales Cards or Clean Empty State */}
       {sales.length === 0 ? (
-        <div className="rounded-3xl bg-white dark:bg-forest-850 border-2 border-harvest-600/25 dark:border-forest-700 p-6 text-center space-y-4 shadow-sm mt-2">
+        <div className="max-w-lg mx-auto rounded-3xl bg-white dark:bg-forest-850 border-2 border-harvest-600/25 dark:border-forest-700 p-6 md:p-8 text-center space-y-4 shadow-sm mt-2">
           <div className="w-20 h-20 rounded-full bg-harvest-100 dark:bg-emerald-950/60 text-harvest-700 dark:text-emerald-300 flex items-center justify-center mx-auto">
             <Mic className="w-10 h-10" strokeWidth={2.4} />
           </div>
@@ -224,13 +224,13 @@ export function HistoryScreen({
           </button>
         </div>
       ) : filteredSales.length === 0 ? (
-        <div className="rounded-3xl bg-white dark:bg-forest-850 border-2 border-dashed border-stone-300 dark:border-forest-700 p-8 text-center">
+        <div className="max-w-lg mx-auto rounded-3xl bg-white dark:bg-forest-850 border-2 border-dashed border-stone-300 dark:border-forest-700 p-8 text-center">
           <p className="text-base font-extrabold text-stone-700 dark:text-forest-200">
             {emptyCopy.historyNoMatchText}
           </p>
         </div>
       ) : (
-        <div className="space-y-3">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
           {filteredSales.map((sale) => {
             const style = STATUS_STYLE[sale.status];
             const StatusIcon = style.Icon;

@@ -21,7 +21,7 @@ export function BottomNav({ activeTab, language, onSelectTab }: BottomNavProps) 
   return (
     <nav
       aria-label="Primary"
-      className="sticky bottom-0 z-30 bg-cream-50/95 backdrop-blur-md border-t border-stone-200 px-2 py-1.5"
+      className="sticky bottom-0 z-30 bg-cream-50/95 dark:bg-forest-900/95 backdrop-blur-md border-t border-stone-200 dark:border-forest-700 px-2 py-1.5 transition-colors"
     >
       <div className="grid grid-cols-4 gap-1.5">
         {items.map(({ id, label, Icon }) => {
@@ -34,8 +34,8 @@ export function BottomNav({ activeTab, language, onSelectTab }: BottomNavProps) 
               aria-current={active ? 'page' : undefined}
               className={`min-h-[62px] flex flex-col items-center justify-center gap-1 rounded-2xl px-1 py-1.5 transition active:scale-95 ${
                 active
-                  ? 'bg-harvest-700 text-white shadow-md'
-                  : 'text-stone-700 hover:bg-cream-200/70'
+                  ? 'bg-harvest-700 dark:bg-harvest-600 text-white shadow-md'
+                  : 'text-stone-700 dark:text-forest-200 hover:bg-cream-200/70 dark:hover:bg-forest-800'
               }`}
             >
               <Icon className="w-6 h-6" strokeWidth={active ? 2.5 : 2} />

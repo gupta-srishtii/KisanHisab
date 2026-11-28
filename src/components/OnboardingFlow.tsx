@@ -57,11 +57,11 @@ export function OnboardingFlow({
   };
 
   return (
-    <div className="flex-1 flex flex-col bg-cream-100 px-5 py-6 overflow-y-auto">
+    <div className="flex-1 flex flex-col bg-cream-100 dark:bg-forest-900 px-5 py-6 overflow-y-auto transition-colors">
       {/* Minimal Brand Header */}
       <div className="flex items-center justify-center gap-2.5 pb-4">
         <BrandMark size={38} />
-        <span className="text-xl font-extrabold text-harvest-800">
+        <span className="text-xl font-extrabold text-harvest-800 dark:text-forest-50">
           {t.brandName}
         </span>
       </div>
@@ -72,7 +72,7 @@ export function OnboardingFlow({
             <div className="w-16 h-16 rounded-full bg-harvest-700 text-amber-300 flex items-center justify-center shadow-md">
               <Volume2 className="w-8 h-8" strokeWidth={2.4} />
             </div>
-            <h1 className="text-2xl font-extrabold text-stone-900">
+            <h1 className="text-2xl font-extrabold text-stone-900 dark:text-forest-50">
               {t.onboarding.chooseLanguageTitle}
             </h1>
           </div>
@@ -88,13 +88,11 @@ export function OnboardingFlow({
                   key={option.id}
                   type="button"
                   onClick={() => handleLanguageTap(option.id)}
-                  className={`min-h-[68px] rounded-3xl px-4 border-2 flex items-center justify-center text-center shadow-sm transition active:scale-[0.97] ${
-                    spanFull ? 'col-span-2' : ''
-                  } ${
-                    selected
-                      ? 'bg-harvest-700 text-white border-harvest-700'
-                      : 'bg-white text-stone-900 border-stone-200 hover:border-harvest-600/50'
-                  }`}
+                  className={`min-h-[68px] rounded-3xl px-4 border-2 flex items-center justify-center text-center shadow-sm transition active:scale-[0.97] ${spanFull ? 'col-span-2' : ''
+                    } ${selected
+                      ? 'bg-harvest-700 dark:bg-harvest-600 text-white border-harvest-700 dark:border-emerald-500'
+                      : 'bg-white dark:bg-forest-850 text-stone-900 dark:text-forest-50 border-stone-200 dark:border-forest-700 hover:border-harvest-600/50'
+                    }`}
                 >
                   <span className="text-xl font-extrabold tracking-tight">
                     {option.nativeName}
@@ -110,7 +108,7 @@ export function OnboardingFlow({
             <button
               type="button"
               onClick={() => setStep('language')}
-              className="min-h-[48px] inline-flex items-center gap-1.5 px-3.5 rounded-2xl bg-cream-200/80 text-stone-800 text-sm font-extrabold active:scale-95 transition"
+              className="min-h-[48px] inline-flex items-center gap-1.5 px-3.5 rounded-2xl bg-cream-200/80 dark:bg-forest-800 text-stone-800 dark:text-forest-50 text-sm font-extrabold active:scale-95 transition"
             >
               <ArrowLeft className="w-4 h-4" />
               {t.onboarding.changeLangBack}
@@ -119,17 +117,17 @@ export function OnboardingFlow({
 
           <div className="space-y-6 my-auto py-6">
             <div className="flex flex-col items-center text-center space-y-3">
-              <div className="w-20 h-20 rounded-full bg-harvest-100 text-harvest-800 flex items-center justify-center shadow-sm border-2 border-harvest-600/20">
+              <div className="w-20 h-20 rounded-full bg-harvest-100 dark:bg-emerald-950/60 text-harvest-800 dark:text-emerald-300 flex items-center justify-center shadow-sm border-2 border-harvest-600/20 dark:border-emerald-700/50">
                 <Phone className="w-9 h-9" strokeWidth={2.4} />
               </div>
-              <h1 className="text-2xl font-extrabold text-stone-900 leading-snug">
+              <h1 className="text-2xl font-extrabold text-stone-900 dark:text-forest-50 leading-snug">
                 {t.onboarding.phoneTitle}
               </h1>
             </div>
 
             <div className="space-y-2">
-              <div className="flex items-center rounded-3xl bg-white border-2 border-stone-300 focus-within:border-harvest-700 px-4 shadow-sm">
-                <span className="text-xl font-extrabold text-harvest-800 pr-3 border-r-2 border-stone-200 select-none">
+              <div className="flex items-center rounded-3xl bg-white dark:bg-forest-850 border-2 border-stone-300 dark:border-forest-700 focus-within:border-harvest-700 dark:focus-within:border-emerald-400 px-4 shadow-sm">
+                <span className="text-xl font-extrabold text-harvest-800 dark:text-emerald-300 pr-3 border-r-2 border-stone-200 dark:border-forest-700 select-none">
                   +91
                 </span>
                 <input
@@ -143,12 +141,12 @@ export function OnboardingFlow({
                   }}
                   placeholder={t.onboarding.phonePlaceholder}
                   autoFocus
-                  className="w-full min-h-[64px] bg-transparent pl-3 text-2xl font-extrabold tracking-wider text-stone-900 placeholder:text-stone-400 placeholder:text-base placeholder:font-bold placeholder:tracking-normal focus:outline-none"
+                  className="w-full min-h-[64px] bg-transparent pl-3 text-2xl font-extrabold tracking-wider text-stone-900 dark:text-forest-50 placeholder:text-stone-400 dark:placeholder:text-forest-200/70 placeholder:text-base placeholder:font-bold placeholder:tracking-normal focus:outline-none"
                 />
               </div>
 
               {phoneError && (
-                <p className="text-sm font-extrabold text-red-700 text-center pt-1">
+                <p className="text-sm font-extrabold text-red-700 dark:text-red-300 text-center pt-1">
                   {t.onboarding.phoneError}
                 </p>
               )}
@@ -158,7 +156,7 @@ export function OnboardingFlow({
           <button
             type="button"
             onClick={handleSubmitPhone}
-            className="w-full min-h-[64px] rounded-3xl bg-harvest-700 hover:bg-harvest-800 text-white text-xl font-extrabold flex items-center justify-center gap-2.5 shadow-lg active:scale-[0.98] transition"
+            className="w-full min-h-[64px] rounded-3xl bg-harvest-700 hover:bg-harvest-800 dark:bg-harvest-600 dark:hover:bg-harvest-700 text-white text-xl font-extrabold flex items-center justify-center gap-2.5 shadow-lg active:scale-[0.98] transition"
           >
             <CheckCircle2 className="w-6 h-6" strokeWidth={2.5} />
             {t.onboarding.continueBtn}

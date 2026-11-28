@@ -229,11 +229,11 @@ export function SlipModal({
       role="dialog"
       aria-modal="true"
       onClick={onClose}
-      className="absolute inset-0 z-40 bg-stone-950/60 backdrop-blur-[2px] flex items-end justify-center"
+      className="absolute inset-0 z-40 bg-stone-950/60 dark:bg-black/75 backdrop-blur-[2px] flex items-end justify-center"
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-h-[92%] overflow-y-auto rounded-t-3xl bg-cream-50 border-t-2 border-amber-300/70 p-5 pb-6 shadow-2xl space-y-4"
+        className="w-full max-h-[92%] overflow-y-auto rounded-t-3xl bg-cream-50 dark:bg-forest-850 border-t-2 border-amber-300/70 dark:border-forest-700 p-5 pb-6 shadow-2xl space-y-4"
       >
         {/* Header */}
         <div className="flex items-center justify-between gap-3">
@@ -241,7 +241,7 @@ export function SlipModal({
             <div className="w-11 h-11 rounded-2xl bg-harvest-700 text-white flex items-center justify-center shrink-0">
               <Camera className="w-6 h-6" />
             </div>
-            <h2 className="text-xl font-extrabold text-stone-900 truncate">
+            <h2 className="text-xl font-extrabold text-stone-900 dark:text-forest-50 truncate">
               {t.modals.slipTitle}
             </h2>
           </div>
@@ -250,7 +250,7 @@ export function SlipModal({
             type="button"
             onClick={onClose}
             aria-label={t.modals.closeBtn}
-            className="min-w-[48px] min-h-[48px] rounded-2xl bg-stone-200/80 text-stone-800 flex items-center justify-center active:scale-95 transition shrink-0"
+            className="min-w-[48px] min-h-[48px] rounded-2xl bg-stone-200/80 dark:bg-forest-800 text-stone-800 dark:text-forest-50 flex items-center justify-center active:scale-95 transition shrink-0"
           >
             <X className="w-6 h-6" />
           </button>
@@ -279,7 +279,7 @@ export function SlipModal({
             <button
               type="button"
               onClick={() => cameraInputRef.current?.click()}
-              className="w-full min-h-[72px] rounded-3xl bg-harvest-700 hover:bg-harvest-800 text-white px-5 flex items-center gap-4 text-lg font-extrabold shadow-lg active:scale-[0.98] transition"
+              className="w-full min-h-[72px] rounded-3xl bg-harvest-700 hover:bg-harvest-800 dark:bg-harvest-600 dark:hover:bg-harvest-700 text-white px-5 flex items-center gap-4 text-lg font-extrabold shadow-lg active:scale-[0.98] transition"
             >
               <Camera className="w-7 h-7 shrink-0" strokeWidth={2.5} />
               <span>{s.takePhotoBtn}</span>
@@ -288,18 +288,18 @@ export function SlipModal({
             <button
               type="button"
               onClick={() => galleryInputRef.current?.click()}
-              className="w-full min-h-[68px] rounded-3xl bg-white border-2 border-stone-200 text-stone-900 px-5 flex items-center gap-4 text-lg font-extrabold shadow-sm active:scale-[0.98] transition"
+              className="w-full min-h-[68px] rounded-3xl bg-white dark:bg-forest-800 border-2 border-stone-200 dark:border-forest-700 text-stone-900 dark:text-forest-50 px-5 flex items-center gap-4 text-lg font-extrabold shadow-sm active:scale-[0.98] transition"
             >
-              <ImageIcon className="w-7 h-7 text-harvest-700 shrink-0" strokeWidth={2.4} />
+              <ImageIcon className="w-7 h-7 text-harvest-700 dark:text-emerald-400 shrink-0" strokeWidth={2.4} />
               <span>{s.uploadGalleryBtn}</span>
             </button>
 
             <button
               type="button"
               onClick={handleSampleSlip}
-              className="w-full min-h-[60px] rounded-3xl bg-amberwarm-50 hover:bg-amberwarm-100 border-2 border-amberwarm-500/45 text-stone-900 px-5 flex items-center justify-center gap-2.5 text-base font-extrabold active:scale-[0.98] transition"
+              className="w-full min-h-[60px] rounded-3xl bg-amberwarm-50 dark:bg-amber-950/30 hover:bg-amberwarm-100 dark:hover:bg-amber-950/50 border-2 border-amberwarm-500/45 dark:border-amber-500/40 text-stone-900 dark:text-amber-100 px-5 flex items-center justify-center gap-2.5 text-base font-extrabold active:scale-[0.98] transition"
             >
-              <Sparkles className="w-5 h-5 text-amberwarm-700 shrink-0" />
+              <Sparkles className="w-5 h-5 text-amberwarm-700 dark:text-amber-400 shrink-0" />
               <span>{s.sampleSlipBtn}</span>
             </button>
           </div>
@@ -312,16 +312,16 @@ export function SlipModal({
               <img
                 src={previewUrl}
                 alt="Mandi slip preview"
-                className="w-full max-h-56 object-contain rounded-2xl border-2 border-stone-200 bg-white"
+                className="w-full max-h-56 object-contain rounded-2xl border-2 border-stone-200 dark:border-forest-700 bg-white dark:bg-forest-900"
               />
             )}
-            <div className="rounded-2xl bg-white border-2 border-harvest-600/30 p-4 space-y-2.5">
-              <p className="text-base font-extrabold text-harvest-900 text-center">
+            <div className="rounded-2xl bg-white dark:bg-forest-800 border-2 border-harvest-600/30 dark:border-emerald-700/60 p-4 space-y-2.5">
+              <p className="text-base font-extrabold text-harvest-900 dark:text-emerald-200 text-center">
                 {s.scanningLabel(progress)}
               </p>
-              <div className="w-full h-3.5 rounded-full bg-cream-200 overflow-hidden">
+              <div className="w-full h-3.5 rounded-full bg-cream-200 dark:bg-forest-900 overflow-hidden">
                 <div
-                  className="h-full bg-harvest-700 transition-all duration-200"
+                  className="h-full bg-harvest-700 dark:bg-emerald-500 transition-all duration-200"
                   style={{ width: `${progress}%` }}
                 />
               </div>
@@ -336,12 +336,12 @@ export function SlipModal({
               <img
                 src={previewUrl}
                 alt="Scanned mandi slip"
-                className="w-full max-h-40 object-contain rounded-2xl border border-stone-200 bg-white"
+                className="w-full max-h-40 object-contain rounded-2xl border border-stone-200 dark:border-forest-700 bg-white dark:bg-forest-900"
               />
             )}
 
             <div className="flex items-center justify-between gap-2">
-              <p className="text-sm font-extrabold text-stone-900">
+              <p className="text-sm font-extrabold text-stone-900 dark:text-forest-50">
                 {s.confirmHeading}
               </p>
               <button
@@ -350,7 +350,7 @@ export function SlipModal({
                 className={`min-h-[44px] px-3.5 rounded-2xl text-xs font-extrabold inline-flex items-center gap-1.5 ${
                   isListening
                     ? 'bg-red-600 text-white'
-                    : 'bg-harvest-100 text-harvest-900'
+                    : 'bg-harvest-100 dark:bg-emerald-950/60 text-harvest-900 dark:text-emerald-200'
                 }`}
               >
                 {isListening ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
@@ -359,21 +359,21 @@ export function SlipModal({
             </div>
 
             {errorMsg && (
-              <p className="text-xs font-extrabold text-amberwarm-700 bg-amberwarm-50 border border-amberwarm-500/40 rounded-xl px-3 py-2">
+              <p className="text-xs font-extrabold text-amberwarm-700 dark:text-amber-300 bg-amberwarm-50 dark:bg-amber-950/40 border border-amberwarm-500/40 rounded-xl px-3 py-2">
                 {errorMsg}
               </p>
             )}
 
             {/* Crop */}
             <div className="space-y-1">
-              <label className="text-xs font-bold text-stone-600">{t.salesTab.cropLabel}</label>
+              <label className="text-xs font-bold text-stone-600 dark:text-forest-200">{t.salesTab.cropLabel}</label>
               <select
                 value={crop}
                 onChange={(e) => setCrop(e.target.value)}
-                className={`w-full min-h-[50px] rounded-2xl border-2 px-3 text-sm font-extrabold bg-white ${
+                className={`w-full min-h-[50px] rounded-2xl border-2 px-3 text-sm font-extrabold text-stone-900 dark:text-forest-50 ${
                   isFieldWarning('crop', !crop)
-                    ? 'border-amberwarm-600 bg-amberwarm-50'
-                    : 'border-stone-200'
+                    ? 'border-amberwarm-600 bg-amberwarm-50 dark:bg-amber-950/35'
+                    : 'border-stone-200 dark:border-forest-700 bg-white dark:bg-forest-800'
                 }`}
               >
                 <option value="">—</option>
@@ -384,7 +384,7 @@ export function SlipModal({
                 ))}
               </select>
               {isFieldWarning('crop', !crop) && (
-                <p className="text-xs font-bold text-amberwarm-700 flex items-center gap-1">
+                <p className="text-xs font-bold text-amberwarm-700 dark:text-amber-300 flex items-center gap-1">
                   <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
                   {s.unreadableWarning}
                 </p>
@@ -394,7 +394,7 @@ export function SlipModal({
             {/* Quantity & Rate */}
             <div className="grid grid-cols-2 gap-2.5">
               <div className="space-y-1">
-                <label className="text-xs font-bold text-stone-600">{t.salesTab.qtyLabel}</label>
+                <label className="text-xs font-bold text-stone-600 dark:text-forest-200">{t.salesTab.qtyLabel}</label>
                 <div className="flex gap-1">
                   <input
                     type="number"
@@ -402,44 +402,44 @@ export function SlipModal({
                     value={quantity}
                     onChange={(e) => setQuantity(e.target.value)}
                     placeholder="?"
-                    className={`w-full min-h-[50px] rounded-2xl border-2 px-3 text-base font-extrabold bg-white ${
+                    className={`w-full min-h-[50px] rounded-2xl border-2 px-3 text-base font-extrabold text-stone-900 dark:text-forest-50 ${
                       isFieldWarning('quantity', !quantity)
-                        ? 'border-amberwarm-600 bg-amberwarm-50'
-                        : 'border-stone-200'
+                        ? 'border-amberwarm-600 bg-amberwarm-50 dark:bg-amber-950/35'
+                        : 'border-stone-200 dark:border-forest-700 bg-white dark:bg-forest-800'
                     }`}
                   />
                   <select
                     value={unit}
                     onChange={(e) => setUnit(e.target.value as SaleUnit)}
-                    className="min-h-[50px] rounded-2xl border-2 border-stone-200 bg-white px-2 text-xs font-bold"
+                    className="min-h-[50px] rounded-2xl border-2 border-stone-200 dark:border-forest-700 bg-white dark:bg-forest-800 px-2 text-xs font-bold text-stone-900 dark:text-forest-50"
                   >
                     <option value="quintal">{t.units.quintal}</option>
                     <option value="kg">{t.units.kg}</option>
                   </select>
                 </div>
                 {isFieldWarning('quantity', !quantity) && (
-                  <p className="text-[11px] font-bold text-amberwarm-700">
+                  <p className="text-[11px] font-bold text-amberwarm-700 dark:text-amber-300">
                     {s.unreadableWarning}
                   </p>
                 )}
               </div>
 
               <div className="space-y-1">
-                <label className="text-xs font-bold text-stone-600">{t.salesTab.rateLabel}</label>
+                <label className="text-xs font-bold text-stone-600 dark:text-forest-200">{t.salesTab.rateLabel}</label>
                 <input
                   type="number"
                   min={0}
                   value={ratePerUnit}
                   onChange={(e) => setRatePerUnit(e.target.value)}
                   placeholder="?"
-                  className={`w-full min-h-[50px] rounded-2xl border-2 px-3 text-base font-extrabold bg-white ${
+                  className={`w-full min-h-[50px] rounded-2xl border-2 px-3 text-base font-extrabold text-stone-900 dark:text-forest-50 ${
                     isFieldWarning('ratePerUnit', !ratePerUnit)
-                      ? 'border-amberwarm-600 bg-amberwarm-50'
-                      : 'border-stone-200'
+                      ? 'border-amberwarm-600 bg-amberwarm-50 dark:bg-amber-950/35'
+                      : 'border-stone-200 dark:border-forest-700 bg-white dark:bg-forest-800'
                   }`}
                 />
                 {isFieldWarning('ratePerUnit', !ratePerUnit) && (
-                  <p className="text-[11px] font-bold text-amberwarm-700">
+                  <p className="text-[11px] font-bold text-amberwarm-700 dark:text-amber-300">
                     {s.unreadableWarning}
                   </p>
                 )}
@@ -449,39 +449,39 @@ export function SlipModal({
             {/* Deductions & Paid Amount */}
             <div className="grid grid-cols-3 gap-2">
               <label className="block">
-                <span className="text-[11px] font-bold text-stone-600">{t.salesTab.transport}</span>
+                <span className="text-[11px] font-bold text-stone-600 dark:text-forest-200">{t.salesTab.transport}</span>
                 <input
                   type="number"
                   min={0}
                   value={transport}
                   onChange={(e) => setTransport(e.target.value)}
-                  className="mt-1 w-full min-h-[46px] rounded-xl border-2 border-stone-200 bg-white px-2.5 text-sm font-bold"
+                  className="mt-1 w-full min-h-[46px] rounded-xl border-2 border-stone-200 dark:border-forest-700 bg-white dark:bg-forest-800 px-2.5 text-sm font-bold text-stone-900 dark:text-forest-50"
                 />
               </label>
               <label className="block">
-                <span className="text-[11px] font-bold text-stone-600">{t.salesTab.labour}</span>
+                <span className="text-[11px] font-bold text-stone-600 dark:text-forest-200">{t.salesTab.labour}</span>
                 <input
                   type="number"
                   min={0}
                   value={labour}
                   onChange={(e) => setLabour(e.target.value)}
-                  className="mt-1 w-full min-h-[46px] rounded-xl border-2 border-stone-200 bg-white px-2.5 text-sm font-bold"
+                  className="mt-1 w-full min-h-[46px] rounded-xl border-2 border-stone-200 dark:border-forest-700 bg-white dark:bg-forest-800 px-2.5 text-sm font-bold text-stone-900 dark:text-forest-50"
                 />
               </label>
               <label className="block">
-                <span className="text-[11px] font-bold text-stone-600">{t.salesTab.commission}</span>
+                <span className="text-[11px] font-bold text-stone-600 dark:text-forest-200">{t.salesTab.commission}</span>
                 <input
                   type="number"
                   min={0}
                   value={commission}
                   onChange={(e) => setCommission(e.target.value)}
-                  className="mt-1 w-full min-h-[46px] rounded-xl border-2 border-stone-200 bg-white px-2.5 text-sm font-bold"
+                  className="mt-1 w-full min-h-[46px] rounded-xl border-2 border-stone-200 dark:border-forest-700 bg-white dark:bg-forest-800 px-2.5 text-sm font-bold text-stone-900 dark:text-forest-50"
                 />
               </label>
             </div>
 
             <div className="space-y-1">
-              <label className="text-xs font-bold text-stone-600">
+              <label className="text-xs font-bold text-stone-600 dark:text-forest-200">
                 {t.salesTab.receivedLabel}
               </label>
               <input
@@ -490,14 +490,14 @@ export function SlipModal({
                 value={actualReceived}
                 onChange={(e) => setActualReceived(e.target.value)}
                 placeholder="?"
-                className={`w-full min-h-[50px] rounded-2xl border-2 px-3 text-base font-extrabold bg-white ${
+                className={`w-full min-h-[50px] rounded-2xl border-2 px-3 text-base font-extrabold text-stone-900 dark:text-forest-50 ${
                   isFieldWarning('actualReceived', actualReceived === '')
-                    ? 'border-amberwarm-600 bg-amberwarm-50'
-                    : 'border-stone-200'
+                    ? 'border-amberwarm-600 bg-amberwarm-50 dark:bg-amber-950/35'
+                    : 'border-stone-200 dark:border-forest-700 bg-white dark:bg-forest-800'
                 }`}
               />
               {isFieldWarning('actualReceived', actualReceived === '') && (
-                <p className="text-[11px] font-bold text-amberwarm-700 flex items-center gap-1">
+                <p className="text-[11px] font-bold text-amberwarm-700 dark:text-amber-300 flex items-center gap-1">
                   <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
                   {s.unreadableWarning}
                 </p>
@@ -507,7 +507,7 @@ export function SlipModal({
             {/* Action Choices */}
             <div className="space-y-2.5 pt-1">
               {confirmedSales.length === 0 && (
-                <p className="text-xs font-bold text-stone-600 bg-cream-200/70 rounded-xl px-3 py-2 text-center">
+                <p className="text-xs font-bold text-stone-600 dark:text-forest-200 bg-cream-200/70 dark:bg-forest-800 rounded-xl px-3 py-2 text-center">
                   {EMPTY_AND_PROFILE_COPY[language].slipNoSavedSalesNote}
                 </p>
               )}
@@ -522,7 +522,7 @@ export function SlipModal({
                     }
                     setStage('compare');
                   }}
-                  className="w-full min-h-[58px] rounded-2xl bg-amberwarm-500 hover:bg-amberwarm-600 disabled:bg-stone-300 text-stone-950 text-base font-extrabold flex items-center justify-center gap-2 shadow active:scale-[0.98] transition"
+                  className="w-full min-h-[58px] rounded-2xl bg-amberwarm-500 hover:bg-amberwarm-600 disabled:bg-stone-300 dark:disabled:bg-forest-700 text-stone-950 text-base font-extrabold flex items-center justify-center gap-2 shadow active:scale-[0.98] transition"
                 >
                   <GitCompare className="w-5 h-5" />
                   {s.compareExistingBtn}
@@ -547,7 +547,7 @@ export function SlipModal({
                   });
                   onClose();
                 }}
-                className="w-full min-h-[58px] rounded-2xl bg-harvest-700 hover:bg-harvest-800 disabled:bg-stone-300 text-white text-base font-extrabold flex items-center justify-center gap-2 shadow active:scale-[0.98] transition"
+                className="w-full min-h-[58px] rounded-2xl bg-harvest-700 hover:bg-harvest-800 dark:bg-harvest-600 dark:hover:bg-harvest-700 disabled:bg-stone-300 dark:disabled:bg-forest-700 text-white text-base font-extrabold flex items-center justify-center gap-2 shadow active:scale-[0.98] transition"
               >
                 <Check className="w-5 h-5" strokeWidth={2.6} />
                 {s.saveNewBtn}
@@ -556,7 +556,7 @@ export function SlipModal({
               <button
                 type="button"
                 onClick={() => setStage('pick')}
-                className="w-full min-h-[46px] text-xs font-bold text-stone-500 underline underline-offset-2"
+                className="w-full min-h-[46px] text-xs font-bold text-stone-500 dark:text-forest-200 underline underline-offset-2"
               >
                 {s.scanAnotherBtn}
               </button>
@@ -568,13 +568,13 @@ export function SlipModal({
         {stage === 'compare' && (
           <div className="space-y-4">
             <div className="space-y-1.5">
-              <label className="text-xs font-extrabold text-stone-600">
+              <label className="text-xs font-extrabold text-stone-600 dark:text-forest-200">
                 {s.pickSavedSale}
               </label>
               <select
                 value={compareSaleId}
                 onChange={(e) => setCompareSaleId(e.target.value)}
-                className="w-full min-h-[50px] rounded-2xl border-2 border-stone-200 bg-white px-3 text-sm font-extrabold"
+                className="w-full min-h-[50px] rounded-2xl border-2 border-stone-200 dark:border-forest-700 bg-white dark:bg-forest-800 px-3 text-sm font-extrabold text-stone-900 dark:text-forest-50"
               >
                 {confirmedSales.map((item) => (
                   <option key={item.id} value={item.id}>
@@ -586,8 +586,8 @@ export function SlipModal({
             </div>
 
             {comparedSale && (
-              <div className="rounded-3xl bg-white border-2 border-stone-200 overflow-hidden shadow-sm">
-                <div className="grid grid-cols-3 bg-cream-200/70 px-3.5 py-2.5 text-xs font-extrabold text-stone-700">
+              <div className="rounded-3xl bg-white dark:bg-forest-800 border-2 border-stone-200 dark:border-forest-700 overflow-hidden shadow-sm">
+                <div className="grid grid-cols-3 bg-cream-200/70 dark:bg-forest-900 px-3.5 py-2.5 text-xs font-extrabold text-stone-700 dark:text-forest-200">
                   <span />
                   <span className="text-right">{s.savedCol}</span>
                   <span className="text-right">{s.slipCol}</span>
@@ -621,17 +621,17 @@ export function SlipModal({
                 ].map((row) => (
                   <div
                     key={row.label}
-                    className={`grid grid-cols-3 px-3.5 py-3 border-t border-stone-100 text-xs sm:text-sm items-center ${
-                      row.diff ? 'bg-amberwarm-50/70' : ''
+                    className={`grid grid-cols-3 px-3.5 py-3 border-t border-stone-100 dark:border-forest-700 text-xs sm:text-sm items-center ${
+                      row.diff ? 'bg-amberwarm-50/70 dark:bg-amber-950/30' : ''
                     }`}
                   >
-                    <span className="font-bold text-stone-700">{row.label}</span>
-                    <span className="text-right font-extrabold text-stone-900">
+                    <span className="font-bold text-stone-700 dark:text-forest-200">{row.label}</span>
+                    <span className="text-right font-extrabold text-stone-900 dark:text-forest-50">
                       {row.saved}
                     </span>
                     <span
                       className={`text-right font-extrabold ${
-                        row.diff ? 'text-amberwarm-700' : 'text-harvest-700'
+                        row.diff ? 'text-amberwarm-700 dark:text-amber-300' : 'text-harvest-700 dark:text-emerald-300'
                       }`}
                     >
                       {row.slip}
@@ -640,19 +640,19 @@ export function SlipModal({
                 ))}
 
                 {/* Expected / Paid Difference Summary */}
-                <div className="border-t-2 border-stone-200 px-3.5 py-3 bg-cream-50 flex items-center justify-between">
+                <div className="border-t-2 border-stone-200 dark:border-forest-700 px-3.5 py-3 bg-cream-50 dark:bg-forest-900 flex items-center justify-between">
                   {comparedSale.expectedPayment === slipTotals.expectedPayment &&
                   comparedSale.actualReceived === paidNum ? (
-                    <span className="text-sm font-extrabold text-harvest-800 flex items-center gap-1.5">
+                    <span className="text-sm font-extrabold text-harvest-800 dark:text-emerald-300 flex items-center gap-1.5">
                       <CheckCircle2 className="w-4 h-4" />
                       {s.noDiff}
                     </span>
                   ) : (
                     <>
-                      <span className="text-sm font-extrabold text-amberwarm-700">
+                      <span className="text-sm font-extrabold text-amberwarm-700 dark:text-amber-300">
                         {s.diffLabel}
                       </span>
-                      <span className="text-lg font-extrabold text-stone-900">
+                      <span className="text-lg font-extrabold text-stone-900 dark:text-forest-50">
                         {formatINR(
                           Math.abs(comparedSale.expectedPayment - slipTotals.expectedPayment) +
                             (comparedSale.expectedPayment === slipTotals.expectedPayment
@@ -687,7 +687,7 @@ export function SlipModal({
                   });
                   onClose();
                 }}
-                className="w-full min-h-[58px] rounded-2xl bg-harvest-700 text-white text-base font-extrabold flex items-center justify-center gap-2 shadow"
+                className="w-full min-h-[58px] rounded-2xl bg-harvest-700 dark:bg-harvest-600 text-white text-base font-extrabold flex items-center justify-center gap-2 shadow"
               >
                 <Check className="w-5 h-5" />
                 {s.updateSavedBtn}
@@ -697,7 +697,7 @@ export function SlipModal({
             <button
               type="button"
               onClick={() => setStage('review')}
-              className="w-full min-h-[48px] rounded-2xl bg-stone-200 text-stone-800 text-sm font-extrabold"
+              className="w-full min-h-[48px] rounded-2xl bg-stone-200 dark:bg-forest-800 text-stone-800 dark:text-forest-50 text-sm font-extrabold"
             >
               ← {s.confirmHeading}
             </button>

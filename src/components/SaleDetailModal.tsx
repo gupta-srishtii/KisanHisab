@@ -140,19 +140,19 @@ export function SaleDetailModal({
         stopSpeaking();
         onClose();
       }}
-      className="absolute inset-0 z-40 bg-stone-950/60 backdrop-blur-[2px] flex items-end justify-center"
+      className="absolute inset-0 z-40 bg-stone-950/60 dark:bg-black/75 backdrop-blur-[2px] flex items-end justify-center"
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-h-[92%] overflow-y-auto rounded-t-3xl bg-cream-50 border-t-2 border-amber-300/70 p-5 pb-6 shadow-2xl space-y-4"
+        className="w-full max-h-[92%] overflow-y-auto rounded-t-3xl bg-cream-50 dark:bg-forest-850 border-t-2 border-amber-300/70 dark:border-forest-700 p-5 pb-6 shadow-2xl space-y-4"
       >
         {/* Header */}
         <div className="flex items-center justify-between gap-2">
           <div className="min-w-0">
-            <h2 className="text-xl font-extrabold text-stone-900 truncate">
+            <h2 className="text-xl font-extrabold text-stone-900 dark:text-forest-50 truncate">
               {getCropDisplayName(sale.crop, language)}
             </h2>
-            <p className="text-xs font-bold text-stone-500">
+            <p className="text-xs font-bold text-stone-500 dark:text-forest-200">
               {sale.saleDate} • {sale.buyerOrMandi}
             </p>
           </div>
@@ -161,7 +161,7 @@ export function SaleDetailModal({
             <button
               type="button"
               onClick={handleListen}
-              className="min-h-[46px] px-3 rounded-2xl bg-harvest-100 text-harvest-900 text-xs font-extrabold inline-flex items-center gap-1.5 active:scale-95 transition"
+              className="min-h-[46px] px-3 rounded-2xl bg-harvest-100 dark:bg-emerald-950/60 text-harvest-900 dark:text-emerald-200 text-xs font-extrabold inline-flex items-center gap-1.5 active:scale-95 transition"
             >
               <Volume2 className="w-4 h-4" />
               {d.listenBtn}
@@ -173,7 +173,7 @@ export function SaleDetailModal({
                 onClose();
               }}
               aria-label={t.modals.closeBtn}
-              className="min-w-[46px] min-h-[46px] rounded-2xl bg-stone-200/80 text-stone-800 flex items-center justify-center active:scale-95 transition"
+              className="min-w-[46px] min-h-[46px] rounded-2xl bg-stone-200/80 dark:bg-forest-800 text-stone-800 dark:text-forest-50 flex items-center justify-center active:scale-95 transition"
             >
               <X className="w-6 h-6" />
             </button>
@@ -194,22 +194,22 @@ export function SaleDetailModal({
             />
 
             {diffOrBalance > 0 && (
-              <div className="rounded-2xl bg-amberwarm-50 border border-amberwarm-500/40 px-4 py-3 flex items-center justify-between">
-                <span className="text-sm font-extrabold text-amberwarm-700">
+              <div className="rounded-2xl bg-amberwarm-50 dark:bg-amber-950/35 border border-amberwarm-500/40 dark:border-amber-500/40 px-4 py-3 flex items-center justify-between">
+                <span className="text-sm font-extrabold text-amberwarm-700 dark:text-amber-300">
                   {d.differenceLabel}
                 </span>
-                <span className="text-lg font-extrabold text-stone-900">
+                <span className="text-lg font-extrabold text-stone-900 dark:text-forest-50">
                   {formatINR(diffOrBalance)}
                 </span>
               </div>
             )}
 
             {sale.rawTranscript && (
-              <div className="rounded-2xl bg-white border border-stone-200 px-4 py-3">
-                <p className="text-xs font-extrabold text-stone-500 mb-1">
+              <div className="rounded-2xl bg-white dark:bg-forest-800 border border-stone-200 dark:border-forest-700 px-4 py-3">
+                <p className="text-xs font-extrabold text-stone-500 dark:text-forest-200 mb-1">
                   {t.history.mandiNoteLabel}
                 </p>
-                <p className="text-sm font-medium text-stone-800">
+                <p className="text-sm font-medium text-stone-800 dark:text-forest-50">
                   “{sale.rawTranscript}”
                 </p>
               </div>
@@ -223,7 +223,7 @@ export function SaleDetailModal({
                   stopSpeaking();
                   onOpenPayment(sale.id);
                 }}
-                className="w-full min-h-[58px] rounded-2xl bg-harvest-700 hover:bg-harvest-800 text-white text-base font-extrabold flex items-center justify-center gap-2 shadow active:scale-[0.98] transition"
+                className="w-full min-h-[58px] rounded-2xl bg-harvest-700 hover:bg-harvest-800 dark:bg-harvest-600 dark:hover:bg-harvest-700 text-white text-base font-extrabold flex items-center justify-center gap-2 shadow active:scale-[0.98] transition"
               >
                 <Wallet className="w-5 h-5" />
                 {d.updatePaymentBtn}
@@ -233,16 +233,16 @@ export function SaleDetailModal({
                 <button
                   type="button"
                   onClick={() => setMode('edit')}
-                  className="min-h-[56px] rounded-2xl bg-white border-2 border-stone-200 text-stone-900 text-sm font-extrabold flex items-center justify-center gap-1.5 active:scale-[0.98] transition"
+                  className="min-h-[56px] rounded-2xl bg-white dark:bg-forest-800 border-2 border-stone-200 dark:border-forest-700 text-stone-900 dark:text-forest-50 text-sm font-extrabold flex items-center justify-center gap-1.5 active:scale-[0.98] transition"
                 >
-                  <Edit3 className="w-4 h-4 text-harvest-700" />
+                  <Edit3 className="w-4 h-4 text-harvest-700 dark:text-emerald-400" />
                   {d.editSaleBtn}
                 </button>
 
                 <button
                   type="button"
                   onClick={() => setMode('confirm_delete')}
-                  className="min-h-[56px] rounded-2xl bg-red-50 border-2 border-red-200 text-red-700 text-sm font-extrabold flex items-center justify-center gap-1.5 active:scale-[0.98] transition"
+                  className="min-h-[56px] rounded-2xl bg-red-50 dark:bg-red-950/40 border-2 border-red-200 dark:border-red-900/60 text-red-700 dark:text-red-300 text-sm font-extrabold flex items-center justify-center gap-1.5 active:scale-[0.98] transition"
                 >
                   <Trash2 className="w-4 h-4" />
                   {d.deleteSaleBtn}
@@ -257,11 +257,11 @@ export function SaleDetailModal({
           <div className="space-y-3">
             <div className="grid grid-cols-2 gap-2.5">
               <label className="block">
-                <span className="text-xs font-bold text-stone-600">{t.salesTab.cropLabel}</span>
+                <span className="text-xs font-bold text-stone-600 dark:text-forest-200">{t.salesTab.cropLabel}</span>
                 <select
                   value={crop}
                   onChange={(e) => setCrop(e.target.value)}
-                  className="mt-1 w-full min-h-[48px] rounded-xl border-2 border-stone-200 bg-white px-2.5 text-sm font-bold"
+                  className="mt-1 w-full min-h-[48px] rounded-xl border-2 border-stone-200 dark:border-forest-700 bg-white dark:bg-forest-800 px-2.5 text-sm font-bold text-stone-900 dark:text-forest-50"
                 >
                   {QUICK_CROPS.map((item) => (
                     <option key={item} value={item}>
@@ -272,31 +272,31 @@ export function SaleDetailModal({
               </label>
 
               <label className="block">
-                <span className="text-xs font-bold text-stone-600">{d.dateLabel}</span>
+                <span className="text-xs font-bold text-stone-600 dark:text-forest-200">{d.dateLabel}</span>
                 <input
                   type="date"
                   value={saleDate}
                   onChange={(e) => setSaleDate(e.target.value)}
-                  className="mt-1 w-full min-h-[48px] rounded-xl border-2 border-stone-200 bg-white px-2.5 text-sm font-bold"
+                  className="mt-1 w-full min-h-[48px] rounded-xl border-2 border-stone-200 dark:border-forest-700 bg-white dark:bg-forest-800 px-2.5 text-sm font-bold text-stone-900 dark:text-forest-50"
                 />
               </label>
             </div>
 
             <div className="grid grid-cols-2 gap-2.5">
               <label className="block">
-                <span className="text-xs font-bold text-stone-600">{t.salesTab.qtyLabel}</span>
+                <span className="text-xs font-bold text-stone-600 dark:text-forest-200">{t.salesTab.qtyLabel}</span>
                 <div className="mt-1 flex gap-1">
                   <input
                     type="number"
                     min={0}
                     value={quantity}
                     onChange={(e) => setQuantity(e.target.value)}
-                    className="w-full min-h-[48px] rounded-xl border-2 border-stone-200 bg-white px-2.5 text-sm font-bold"
+                    className="w-full min-h-[48px] rounded-xl border-2 border-stone-200 dark:border-forest-700 bg-white dark:bg-forest-800 px-2.5 text-sm font-bold text-stone-900 dark:text-forest-50"
                   />
                   <select
                     value={unit}
                     onChange={(e) => setUnit(e.target.value as SaleUnit)}
-                    className="min-h-[48px] rounded-xl border-2 border-stone-200 bg-white px-1.5 text-xs font-bold"
+                    className="min-h-[48px] rounded-xl border-2 border-stone-200 dark:border-forest-700 bg-white dark:bg-forest-800 px-1.5 text-xs font-bold text-stone-900 dark:text-forest-50"
                   >
                     <option value="quintal">{t.units.quintal}</option>
                     <option value="kg">{t.units.kg}</option>
@@ -305,66 +305,66 @@ export function SaleDetailModal({
               </label>
 
               <label className="block">
-                <span className="text-xs font-bold text-stone-600">{t.salesTab.rateLabel}</span>
+                <span className="text-xs font-bold text-stone-600 dark:text-forest-200">{t.salesTab.rateLabel}</span>
                 <input
                   type="number"
                   min={0}
                   value={ratePerUnit}
                   onChange={(e) => setRatePerUnit(e.target.value)}
-                  className="mt-1 w-full min-h-[48px] rounded-xl border-2 border-stone-200 bg-white px-2.5 text-sm font-bold"
+                  className="mt-1 w-full min-h-[48px] rounded-xl border-2 border-stone-200 dark:border-forest-700 bg-white dark:bg-forest-800 px-2.5 text-sm font-bold text-stone-900 dark:text-forest-50"
                 />
               </label>
             </div>
 
             <label className="block">
-              <span className="text-xs font-bold text-stone-600">{d.mandiLabel}</span>
+              <span className="text-xs font-bold text-stone-600 dark:text-forest-200">{d.mandiLabel}</span>
               <input
                 type="text"
                 value={buyerOrMandi}
                 onChange={(e) => setBuyerOrMandi(e.target.value)}
-                className="mt-1 w-full min-h-[48px] rounded-xl border-2 border-stone-200 bg-white px-3 text-sm font-bold"
+                className="mt-1 w-full min-h-[48px] rounded-xl border-2 border-stone-200 dark:border-forest-700 bg-white dark:bg-forest-800 px-3 text-sm font-bold text-stone-900 dark:text-forest-50"
               />
             </label>
 
             <div className="grid grid-cols-2 gap-2">
               <label className="block">
-                <span className="text-xs font-bold text-stone-600">{t.salesTab.transport}</span>
+                <span className="text-xs font-bold text-stone-600 dark:text-forest-200">{t.salesTab.transport}</span>
                 <input
                   type="number"
                   min={0}
                   value={transport}
                   onChange={(e) => setTransport(e.target.value)}
-                  className="mt-1 w-full min-h-[46px] rounded-xl border-2 border-stone-200 bg-white px-2.5 text-sm font-bold"
+                  className="mt-1 w-full min-h-[46px] rounded-xl border-2 border-stone-200 dark:border-forest-700 bg-white dark:bg-forest-800 px-2.5 text-sm font-bold text-stone-900 dark:text-forest-50"
                 />
               </label>
               <label className="block">
-                <span className="text-xs font-bold text-stone-600">{t.salesTab.labour}</span>
+                <span className="text-xs font-bold text-stone-600 dark:text-forest-200">{t.salesTab.labour}</span>
                 <input
                   type="number"
                   min={0}
                   value={labour}
                   onChange={(e) => setLabour(e.target.value)}
-                  className="mt-1 w-full min-h-[46px] rounded-xl border-2 border-stone-200 bg-white px-2.5 text-sm font-bold"
+                  className="mt-1 w-full min-h-[46px] rounded-xl border-2 border-stone-200 dark:border-forest-700 bg-white dark:bg-forest-800 px-2.5 text-sm font-bold text-stone-900 dark:text-forest-50"
                 />
               </label>
               <label className="block">
-                <span className="text-xs font-bold text-stone-600">{t.salesTab.commission}</span>
+                <span className="text-xs font-bold text-stone-600 dark:text-forest-200">{t.salesTab.commission}</span>
                 <input
                   type="number"
                   min={0}
                   value={commission}
                   onChange={(e) => setCommission(e.target.value)}
-                  className="mt-1 w-full min-h-[46px] rounded-xl border-2 border-stone-200 bg-white px-2.5 text-sm font-bold"
+                  className="mt-1 w-full min-h-[46px] rounded-xl border-2 border-stone-200 dark:border-forest-700 bg-white dark:bg-forest-800 px-2.5 text-sm font-bold text-stone-900 dark:text-forest-50"
                 />
               </label>
               <label className="block">
-                <span className="text-xs font-bold text-stone-600">{t.salesTab.receivedLabel}</span>
+                <span className="text-xs font-bold text-stone-600 dark:text-forest-200">{t.salesTab.receivedLabel}</span>
                 <input
                   type="number"
                   min={0}
                   value={actualReceived}
                   onChange={(e) => setActualReceived(e.target.value)}
-                  className="mt-1 w-full min-h-[46px] rounded-xl border-2 border-stone-200 bg-white px-2.5 text-sm font-bold"
+                  className="mt-1 w-full min-h-[46px] rounded-xl border-2 border-stone-200 dark:border-forest-700 bg-white dark:bg-forest-800 px-2.5 text-sm font-bold text-stone-900 dark:text-forest-50"
                 />
               </label>
             </div>
@@ -383,7 +383,7 @@ export function SaleDetailModal({
               <button
                 type="button"
                 onClick={handleSaveChanges}
-                className="min-h-[56px] rounded-2xl bg-harvest-700 text-white text-sm font-extrabold flex items-center justify-center gap-1.5"
+                className="min-h-[56px] rounded-2xl bg-harvest-700 dark:bg-harvest-600 text-white text-sm font-extrabold flex items-center justify-center gap-1.5"
               >
                 <Check className="w-5 h-5" />
                 {d.saveChangesBtn}
@@ -391,7 +391,7 @@ export function SaleDetailModal({
               <button
                 type="button"
                 onClick={() => setMode('view')}
-                className="min-h-[56px] rounded-2xl bg-stone-200 text-stone-800 text-sm font-extrabold"
+                className="min-h-[56px] rounded-2xl bg-stone-200 dark:bg-forest-800 text-stone-800 dark:text-forest-50 text-sm font-extrabold"
               >
                 {d.deleteCancel}
               </button>
@@ -401,9 +401,9 @@ export function SaleDetailModal({
 
         {/* DELETE CONFIRMATION PROMPT */}
         {mode === 'confirm_delete' && (
-          <div className="rounded-3xl bg-red-50 border-2 border-red-300 p-5 space-y-4 text-center">
-            <Trash2 className="w-10 h-10 text-red-700 mx-auto" />
-            <p className="text-lg font-extrabold text-stone-900">
+          <div className="rounded-3xl bg-red-50 dark:bg-red-950/35 border-2 border-red-300 dark:border-red-900/70 p-5 space-y-4 text-center">
+            <Trash2 className="w-10 h-10 text-red-700 dark:text-red-300 mx-auto" />
+            <p className="text-lg font-extrabold text-stone-900 dark:text-forest-50">
               {d.deleteConfirmPrompt}
             </p>
             <div className="grid grid-cols-2 gap-3">
@@ -421,7 +421,7 @@ export function SaleDetailModal({
               <button
                 type="button"
                 onClick={() => setMode('view')}
-                className="min-h-[56px] rounded-2xl bg-white border-2 border-stone-300 text-stone-800 text-base font-extrabold"
+                className="min-h-[56px] rounded-2xl bg-white dark:bg-forest-800 border-2 border-stone-300 dark:border-forest-700 text-stone-800 dark:text-forest-50 text-base font-extrabold"
               >
                 {d.deleteCancel}
               </button>

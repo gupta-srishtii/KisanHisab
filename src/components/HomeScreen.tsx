@@ -61,19 +61,19 @@ export function HomeScreen({
         <button
           type="button"
           onClick={() => onNavigateTab('history', 'all')}
-          className="min-h-[116px] rounded-3xl bg-harvest-50 border-2 border-harvest-600/25 p-4 text-left shadow-sm active:scale-[0.98] transition flex flex-col justify-between"
+          className="min-h-[116px] rounded-3xl bg-harvest-50 dark:bg-forest-850 border-2 border-harvest-600/25 dark:border-emerald-700/60 p-4 text-left shadow-sm active:scale-[0.98] transition flex flex-col justify-between"
         >
           <span className="inline-flex items-center justify-center w-10 h-10 rounded-2xl bg-harvest-700 text-white">
             <IndianRupee className="w-5 h-5" strokeWidth={2.5} />
           </span>
           <div className="mt-2">
-            <p className="text-xs font-extrabold text-harvest-800/85">
+            <p className="text-xs font-extrabold text-harvest-800/85 dark:text-emerald-300">
               {t.totalSales}
             </p>
-            <p className="text-2xl font-extrabold text-harvest-900 leading-tight mt-0.5">
+            <p className="text-2xl font-extrabold text-harvest-900 dark:text-forest-50 leading-tight mt-0.5">
               {formatINR(totalSales)}
             </p>
-            <p className="text-xs font-bold text-harvest-700/80 mt-0.5">
+            <p className="text-xs font-bold text-harvest-700/80 dark:text-forest-200 mt-0.5">
               {e.homeSalesCount(salesCount)}
             </p>
           </div>
@@ -82,19 +82,19 @@ export function HomeScreen({
         <button
           type="button"
           onClick={() => onNavigateTab('history', 'pending')}
-          className="min-h-[116px] rounded-3xl bg-amberwarm-50 border-2 border-amberwarm-500/40 p-4 text-left shadow-sm active:scale-[0.98] transition flex flex-col justify-between"
+          className="min-h-[116px] rounded-3xl bg-amberwarm-50 dark:bg-forest-850 border-2 border-amberwarm-500/40 dark:border-amber-500/45 p-4 text-left shadow-sm active:scale-[0.98] transition flex flex-col justify-between"
         >
           <span className="inline-flex items-center justify-center w-10 h-10 rounded-2xl bg-amberwarm-600 text-white">
             <Clock className="w-5 h-5" strokeWidth={2.5} />
           </span>
           <div className="mt-2">
-            <p className="text-xs font-extrabold text-amberwarm-700">
+            <p className="text-xs font-extrabold text-amberwarm-700 dark:text-amber-300">
               {t.pendingPayments}
             </p>
-            <p className="text-2xl font-extrabold text-stone-900 leading-tight mt-0.5">
+            <p className="text-2xl font-extrabold text-stone-900 dark:text-forest-50 leading-tight mt-0.5">
               {formatINR(pendingPayments)}
             </p>
-            <p className="text-xs font-bold text-amberwarm-700/80 mt-0.5">
+            <p className="text-xs font-bold text-amberwarm-700/80 dark:text-amber-200/80 mt-0.5">
               {e.homePendingCount(unpaidCount)}
             </p>
           </div>
@@ -106,12 +106,12 @@ export function HomeScreen({
         <button
           type="button"
           onClick={() => onNavigateTab('sales')}
-          className="min-h-[104px] rounded-3xl bg-white border-2 border-stone-200 p-4 flex flex-col items-start justify-between shadow-sm active:scale-[0.98] transition text-left"
+          className="min-h-[104px] rounded-3xl bg-white dark:bg-forest-850 border-2 border-stone-200 dark:border-forest-700 p-4 flex flex-col items-start justify-between shadow-sm active:scale-[0.98] transition text-left"
         >
-          <span className="w-11 h-11 rounded-2xl bg-harvest-100 text-harvest-800 flex items-center justify-center">
+          <span className="w-11 h-11 rounded-2xl bg-harvest-100 dark:bg-emerald-950/60 text-harvest-800 dark:text-emerald-300 flex items-center justify-center">
             <PlusCircle className="w-6 h-6" strokeWidth={2.4} />
           </span>
-          <span className="text-base font-extrabold text-stone-900 leading-tight mt-2">
+          <span className="text-base font-extrabold text-stone-900 dark:text-forest-50 leading-tight mt-2">
             {t.tiles.addSale}
           </span>
         </button>
@@ -119,12 +119,12 @@ export function HomeScreen({
         <button
           type="button"
           onClick={() => onNavigateTab('history', 'all')}
-          className="min-h-[104px] rounded-3xl bg-white border-2 border-stone-200 p-4 flex flex-col items-start justify-between shadow-sm active:scale-[0.98] transition text-left"
+          className="min-h-[104px] rounded-3xl bg-white dark:bg-forest-850 border-2 border-stone-200 dark:border-forest-700 p-4 flex flex-col items-start justify-between shadow-sm active:scale-[0.98] transition text-left"
         >
-          <span className="w-11 h-11 rounded-2xl bg-stone-100 text-stone-800 flex items-center justify-center">
+          <span className="w-11 h-11 rounded-2xl bg-stone-100 dark:bg-forest-800 text-stone-800 dark:text-forest-200 flex items-center justify-center">
             <History className="w-6 h-6" strokeWidth={2.4} />
           </span>
-          <span className="text-base font-extrabold text-stone-900 leading-tight mt-2">
+          <span className="text-base font-extrabold text-stone-900 dark:text-forest-50 leading-tight mt-2">
             {t.tiles.previousSales}
           </span>
         </button>
@@ -132,12 +132,12 @@ export function HomeScreen({
         <button
           type="button"
           onClick={() => onOpenSheet('payments')}
-          className="min-h-[104px] rounded-3xl bg-white border-2 border-stone-200 p-4 flex flex-col items-start justify-between shadow-sm active:scale-[0.98] transition text-left"
+          className="min-h-[104px] rounded-3xl bg-white dark:bg-forest-850 border-2 border-stone-200 dark:border-forest-700 p-4 flex flex-col items-start justify-between shadow-sm active:scale-[0.98] transition text-left"
         >
-          <span className="w-11 h-11 rounded-2xl bg-amberwarm-100 text-amberwarm-700 flex items-center justify-center">
+          <span className="w-11 h-11 rounded-2xl bg-amberwarm-100 dark:bg-amber-950/50 text-amberwarm-700 dark:text-amber-300 flex items-center justify-center">
             <Wallet className="w-6 h-6" strokeWidth={2.4} />
           </span>
-          <span className="text-base font-extrabold text-stone-900 leading-tight mt-2">
+          <span className="text-base font-extrabold text-stone-900 dark:text-forest-50 leading-tight mt-2">
             {t.tiles.viewPayments}
           </span>
         </button>
@@ -145,12 +145,12 @@ export function HomeScreen({
         <button
           type="button"
           onClick={() => onOpenSheet('slip')}
-          className="min-h-[104px] rounded-3xl bg-white border-2 border-stone-200 p-4 flex flex-col items-start justify-between shadow-sm active:scale-[0.98] transition text-left"
+          className="min-h-[104px] rounded-3xl bg-white dark:bg-forest-850 border-2 border-stone-200 dark:border-forest-700 p-4 flex flex-col items-start justify-between shadow-sm active:scale-[0.98] transition text-left"
         >
-          <span className="w-11 h-11 rounded-2xl bg-emerald-100 text-harvest-800 flex items-center justify-center">
+          <span className="w-11 h-11 rounded-2xl bg-emerald-100 dark:bg-emerald-950/60 text-harvest-800 dark:text-emerald-300 flex items-center justify-center">
             <Camera className="w-6 h-6" strokeWidth={2.4} />
           </span>
-          <span className="text-base font-extrabold text-stone-900 leading-tight mt-2">
+          <span className="text-base font-extrabold text-stone-900 dark:text-forest-50 leading-tight mt-2">
             {t.tiles.uploadSlip}
           </span>
         </button>

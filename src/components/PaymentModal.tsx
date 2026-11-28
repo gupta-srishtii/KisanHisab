@@ -102,7 +102,7 @@ export function PaymentModal({
     setIsListening(true);
     recognitionRef.current = startVoiceRecognition({
       language,
-      onInterim: () => {},
+      onInterim: () => { },
       onFinal: (text) => {
         setIsListening(false);
         recognitionRef.current = null;
@@ -142,11 +142,11 @@ export function PaymentModal({
       role="dialog"
       aria-modal="true"
       onClick={onClose}
-      className="absolute inset-0 z-40 bg-stone-950/60 backdrop-blur-[2px] flex items-end justify-center"
+      className="absolute inset-0 z-40 bg-stone-950/60 dark:bg-black/75 backdrop-blur-[2px] flex items-end justify-center"
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-h-[92%] overflow-y-auto rounded-t-3xl bg-cream-50 border-t-2 border-amber-300/70 p-5 pb-6 shadow-2xl space-y-4"
+        className="w-full max-h-[92%] overflow-y-auto rounded-t-3xl bg-cream-50 dark:bg-forest-850 border-t-2 border-amber-300/70 dark:border-forest-700 p-5 pb-6 shadow-2xl space-y-4"
       >
         {/* Header */}
         <div className="flex items-center justify-between gap-2">
@@ -156,15 +156,15 @@ export function PaymentModal({
                 type="button"
                 onClick={() => setSelectedSaleId(null)}
                 aria-label={p.backToList}
-                className="min-w-[44px] min-h-[44px] rounded-2xl bg-cream-200 text-stone-800 flex items-center justify-center active:scale-95 transition"
+                className="min-w-[44px] min-h-[44px] rounded-2xl bg-cream-200 dark:bg-forest-800 text-stone-800 dark:text-forest-50 flex items-center justify-center active:scale-95 transition"
               >
                 <ArrowLeft className="w-5 h-5" />
               </button>
             )}
-            <span className="w-11 h-11 rounded-2xl bg-amberwarm-100 text-amberwarm-700 flex items-center justify-center shrink-0">
+            <span className="w-11 h-11 rounded-2xl bg-amberwarm-100 dark:bg-amber-950/50 text-amberwarm-700 dark:text-amber-300 flex items-center justify-center shrink-0">
               <Wallet className="w-6 h-6" strokeWidth={2.4} />
             </span>
-            <h2 className="text-xl font-extrabold text-stone-900 truncate">
+            <h2 className="text-xl font-extrabold text-stone-900 dark:text-forest-50 truncate">
               {p.title}
             </h2>
           </div>
@@ -173,7 +173,7 @@ export function PaymentModal({
             type="button"
             onClick={onClose}
             aria-label={t.modals.closeBtn}
-            className="min-w-[48px] min-h-[48px] rounded-2xl bg-stone-200/80 text-stone-800 flex items-center justify-center active:scale-95 transition shrink-0"
+            className="min-w-[48px] min-h-[48px] rounded-2xl bg-stone-200/80 dark:bg-forest-800 text-stone-800 dark:text-forest-50 flex items-center justify-center active:scale-95 transition shrink-0"
           >
             <X className="w-6 h-6" />
           </button>
@@ -183,11 +183,11 @@ export function PaymentModal({
         {!activeSale && (
           <div className="space-y-3">
             {confirmedSales.length === 0 ? (
-              <div className="rounded-3xl bg-white border-2 border-stone-200 p-8 text-center space-y-3">
-                <div className="w-16 h-16 rounded-full bg-amberwarm-100 text-amberwarm-700 flex items-center justify-center mx-auto">
+              <div className="rounded-3xl bg-white dark:bg-forest-800 border-2 border-stone-200 dark:border-forest-700 p-8 text-center space-y-3">
+                <div className="w-16 h-16 rounded-full bg-amberwarm-100 dark:bg-amber-950/50 text-amberwarm-700 dark:text-amber-300 flex items-center justify-center mx-auto">
                   <Wallet className="w-8 h-8" strokeWidth={2.3} />
                 </div>
-                <p className="text-lg font-extrabold text-stone-800">
+                <p className="text-lg font-extrabold text-stone-800 dark:text-forest-50">
                   {EMPTY_AND_PROFILE_COPY[language].paymentsNoPendingYet}
                 </p>
               </div>
@@ -196,7 +196,7 @@ export function PaymentModal({
                 {confirmedSales.every(
                   (s) => s.status === 'paid' && s.actualReceived === s.expectedPayment
                 ) && (
-                  <div className="rounded-2xl bg-emerald-100 border border-emerald-300 px-4 py-3 text-sm font-extrabold text-harvest-900 flex items-center gap-2">
+                  <div className="rounded-2xl bg-emerald-100 dark:bg-emerald-950/60 border border-emerald-300 dark:border-emerald-800 px-4 py-3 text-sm font-extrabold text-harvest-900 dark:text-emerald-200 flex items-center gap-2">
                     <CheckCircle2 className="w-5 h-5 shrink-0" />
                     {p.allSettled}
                   </div>
@@ -212,45 +212,45 @@ export function PaymentModal({
                       key={sale.id}
                       type="button"
                       onClick={() => handleSelectSale(sale)}
-                      className={`w-full rounded-3xl bg-white border-2 p-4 text-left shadow-sm active:scale-[0.98] transition flex items-center justify-between gap-3 ${
+                      className={`w-full rounded-3xl bg-white dark:bg-forest-800 border-2 p-4 text-left shadow-sm active:scale-[0.98] transition flex items-center justify-between gap-3 ${
                         isPaid
-                          ? 'border-stone-200 opacity-85'
+                          ? 'border-stone-200 dark:border-forest-700 opacity-85'
                           : isMismatch
-                          ? 'border-red-300'
-                          : 'border-amberwarm-500/50'
-                      }`}
+                          ? 'border-red-300 dark:border-red-800/70'
+                          : 'border-amberwarm-500/50 dark:border-amber-600/50'
+                        }`}
                     >
                       <div className="min-w-0">
-                        <p className="text-lg font-extrabold text-stone-900 truncate">
+                        <p className="text-lg font-extrabold text-stone-900 dark:text-forest-50 truncate">
                           {getCropDisplayName(sale.crop, language)}
                         </p>
-                        <p className="text-xs font-bold text-stone-500 truncate">
+                        <p className="text-xs font-bold text-stone-500 dark:text-forest-200 truncate">
                           {sale.buyerOrMandi} • {sale.saleDate}
                         </p>
                         <span
                           className={`inline-block mt-1.5 px-2.5 py-0.5 rounded-full text-xs font-extrabold ${
                             isPaid
-                              ? 'bg-emerald-100 text-harvest-800'
+                              ? 'bg-emerald-100 dark:bg-emerald-950/60 text-harvest-800 dark:text-emerald-300'
                               : isMismatch
-                              ? 'bg-red-100 text-red-800'
-                              : 'bg-amberwarm-100 text-amberwarm-700'
-                          }`}
+                              ? 'bg-red-100 dark:bg-red-950/50 text-red-800 dark:text-red-300'
+                              : 'bg-amberwarm-100 dark:bg-amber-950/50 text-amberwarm-700 dark:text-amber-300'
+                            }`}
                         >
                           {t.statusLabels[sale.status]}
                         </span>
                       </div>
 
                       <div className="text-right shrink-0">
-                        <p className="text-xs font-bold text-stone-500">
+                        <p className="text-xs font-bold text-stone-500 dark:text-forest-200">
                           {t.history.expectedLabel}
                         </p>
-                        <p className="text-xl font-extrabold text-stone-900">
+                        <p className="text-xl font-extrabold text-stone-900 dark:text-forest-50">
                           {formatINR(sale.expectedPayment)}
                         </p>
                         {!isPaid && (
                           <p
                             className={`text-sm font-extrabold mt-0.5 ${
-                              isMismatch ? 'text-red-700' : 'text-amberwarm-700'
+                              isMismatch ? 'text-red-700 dark:text-red-300' : 'text-amberwarm-700 dark:text-amber-300'
                             }`}
                           >
                             {formatINR(balance)}
@@ -268,20 +268,20 @@ export function PaymentModal({
         {/* VIEW 2: UPDATE PAYMENT FOR SELECTED SALE */}
         {activeSale && (
           <div className="space-y-4">
-            <div className="rounded-3xl bg-white border-2 border-stone-200 p-4 flex items-center justify-between gap-2">
+            <div className="rounded-3xl bg-white dark:bg-forest-800 border-2 border-stone-200 dark:border-forest-700 p-4 flex items-center justify-between gap-2">
               <div className="min-w-0">
-                <p className="text-lg font-extrabold text-stone-900 truncate">
+                <p className="text-lg font-extrabold text-stone-900 dark:text-forest-50 truncate">
                   {getCropDisplayName(activeSale.crop, language)}
                 </p>
-                <p className="text-xs font-bold text-stone-500 truncate">
+                <p className="text-xs font-bold text-stone-500 dark:text-forest-200 truncate">
                   {activeSale.buyerOrMandi}
                 </p>
               </div>
               <div className="text-right shrink-0">
-                <p className="text-xs font-bold text-stone-500">
+                <p className="text-xs font-bold text-stone-500 dark:text-forest-200">
                   {t.history.expectedLabel}
                 </p>
-                <p className="text-2xl font-extrabold text-harvest-800">
+                <p className="text-2xl font-extrabold text-harvest-800 dark:text-emerald-300">
                   {formatINR(activeSale.expectedPayment)}
                 </p>
               </div>
@@ -291,14 +291,14 @@ export function PaymentModal({
             <div className="space-y-2">
               <label
                 htmlFor="payment-received-input"
-                className="block text-sm font-extrabold text-stone-800"
+                className="block text-sm font-extrabold text-stone-800 dark:text-forest-50"
               >
                 {p.enterReceived}
               </label>
 
               <div className="flex gap-2">
-                <div className="flex-1 flex items-center rounded-2xl bg-white border-2 border-stone-300 focus-within:border-harvest-700 px-3.5">
-                  <span className="text-xl font-extrabold text-stone-500 pr-2">₹</span>
+                <div className="flex-1 flex items-center rounded-2xl bg-white dark:bg-forest-800 border-2 border-stone-300 dark:border-forest-700 focus-within:border-harvest-700 dark:focus-within:border-emerald-400 px-3.5">
+                  <span className="text-xl font-extrabold text-stone-500 dark:text-forest-200 pr-2">₹</span>
                   <input
                     id="payment-received-input"
                     type="number"
@@ -307,7 +307,7 @@ export function PaymentModal({
                     value={amountInput}
                     onChange={(e) => setAmountInput(e.target.value)}
                     placeholder="0"
-                    className="w-full min-h-[60px] bg-transparent text-2xl font-extrabold text-stone-900 focus:outline-none"
+                    className="w-full min-h-[60px] bg-transparent text-2xl font-extrabold text-stone-900 dark:text-forest-50 placeholder:text-stone-400 dark:placeholder:text-forest-200/70 focus:outline-none"
                   />
                 </div>
 
@@ -318,7 +318,7 @@ export function PaymentModal({
                   className={`min-w-[60px] min-h-[60px] rounded-2xl flex items-center justify-center shadow transition active:scale-95 ${
                     isListening
                       ? 'bg-red-600 text-white'
-                      : 'bg-harvest-700 text-white'
+                      : 'bg-harvest-700 dark:bg-harvest-600 text-white'
                   }`}
                 >
                   {isListening ? (
@@ -332,7 +332,7 @@ export function PaymentModal({
               <button
                 type="button"
                 onClick={() => setAmountInput(String(activeSale.expectedPayment))}
-                className="w-full min-h-[52px] rounded-2xl bg-harvest-50 border-2 border-harvest-600/30 text-harvest-800 text-sm font-extrabold active:scale-[0.98] transition"
+                className="w-full min-h-[52px] rounded-2xl bg-harvest-50 dark:bg-emerald-950/45 border-2 border-harvest-600/30 dark:border-emerald-700/60 text-harvest-800 dark:text-emerald-200 text-sm font-extrabold active:scale-[0.98] transition"
               >
                 {p.fullAmountBtn} ({formatINR(activeSale.expectedPayment)})
               </button>
@@ -347,7 +347,7 @@ export function PaymentModal({
                   className={`min-h-[52px] rounded-2xl px-2.5 text-xs font-extrabold border-2 transition ${
                     diffMode === 'partial'
                       ? 'bg-amberwarm-500 text-stone-950 border-amberwarm-600'
-                      : 'bg-white text-stone-700 border-stone-200'
+                      : 'bg-white dark:bg-forest-800 text-stone-700 dark:text-forest-200 border-stone-200 dark:border-forest-700'
                   }`}
                 >
                   {p.partialChoice}
@@ -358,7 +358,7 @@ export function PaymentModal({
                   className={`min-h-[52px] rounded-2xl px-2.5 text-xs font-extrabold border-2 transition ${
                     diffMode === 'mismatch'
                       ? 'bg-red-600 text-white border-red-700'
-                      : 'bg-white text-stone-700 border-stone-200'
+                      : 'bg-white dark:bg-forest-800 text-stone-700 dark:text-forest-200 border-stone-200 dark:border-forest-700'
                   }`}
                 >
                   {p.mismatchChoice}
@@ -370,38 +370,38 @@ export function PaymentModal({
             <div
               className={`rounded-3xl border-2 p-4 space-y-1.5 ${
                 derivedStatus === 'paid'
-                  ? 'bg-emerald-50 border-emerald-400'
+                  ? 'bg-emerald-50 dark:bg-emerald-950/45 border-emerald-400 dark:border-emerald-700'
                   : derivedStatus === 'mismatch'
-                  ? 'bg-red-50 border-red-300'
-                  : 'bg-amberwarm-50 border-amberwarm-500/40'
-              }`}
+                  ? 'bg-red-50 dark:bg-red-950/40 border-red-300 dark:border-red-800'
+                  : 'bg-amberwarm-50 dark:bg-amber-950/35 border-amberwarm-500/40 dark:border-amber-600/45'
+                }`}
             >
               <div className="flex items-center gap-2 font-extrabold text-base">
                 {derivedStatus === 'paid' ? (
-                  <CheckCircle2 className="w-5 h-5 text-harvest-700 shrink-0" />
+                  <CheckCircle2 className="w-5 h-5 text-harvest-700 dark:text-emerald-300 shrink-0" />
                 ) : derivedStatus === 'mismatch' ? (
-                  <AlertCircle className="w-5 h-5 text-red-700 shrink-0" />
+                  <AlertCircle className="w-5 h-5 text-red-700 dark:text-red-300 shrink-0" />
                 ) : (
-                  <Clock className="w-5 h-5 text-amberwarm-700 shrink-0" />
+                  <Clock className="w-5 h-5 text-amberwarm-700 dark:text-amber-300 shrink-0" />
                 )}
                 <span
                   className={
                     derivedStatus === 'paid'
-                      ? 'text-harvest-900'
+                      ? 'text-harvest-900 dark:text-emerald-200'
                       : derivedStatus === 'mismatch'
-                      ? 'text-red-900'
-                      : 'text-amberwarm-700'
+                      ? 'text-red-900 dark:text-red-200'
+                      : 'text-amberwarm-700 dark:text-amber-200'
                   }
                 >
                   {derivedStatus === 'paid'
                     ? p.statusComplete
                     : derivedStatus === 'mismatch'
-                    ? p.statusMismatch(formatINR(diffAbs))
-                    : p.statusPartial(formatINR(diffAbs))}
+                      ? p.statusMismatch(formatINR(diffAbs))
+                      : p.statusPartial(formatINR(diffAbs))}
                 </span>
               </div>
               {derivedStatus === 'mismatch' && (
-                <p className="text-xs font-semibold text-red-800 pl-7">
+                <p className="text-xs font-semibold text-red-800 dark:text-red-200 pl-7">
                   {p.checkMandiNote}
                 </p>
               )}
@@ -417,7 +417,7 @@ export function PaymentModal({
                   setSelectedSaleId(null);
                 }
               }}
-              className="w-full min-h-[60px] rounded-3xl bg-harvest-700 hover:bg-harvest-800 text-white text-lg font-extrabold flex items-center justify-center gap-2 shadow-lg active:scale-[0.98] transition"
+              className="w-full min-h-[60px] rounded-3xl bg-harvest-700 hover:bg-harvest-800 dark:bg-harvest-600 dark:hover:bg-harvest-700 text-white text-lg font-extrabold flex items-center justify-center gap-2 shadow-lg active:scale-[0.98] transition"
             >
               <Check className="w-6 h-6" strokeWidth={2.8} />
               {p.savePaymentBtn}

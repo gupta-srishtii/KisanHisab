@@ -33,28 +33,33 @@ const STATUS_STYLE: Record<
   { badge: string; border: string; Icon: typeof CheckCircle2 }
 > = {
   paid: {
-    badge: 'bg-emerald-100 text-harvest-800 border-emerald-300',
-    border: 'border-stone-200',
+    badge:
+      'bg-emerald-100 dark:bg-emerald-950/60 text-harvest-800 dark:text-emerald-300 border-emerald-300 dark:border-emerald-800',
+    border: 'border-stone-200 dark:border-forest-700',
     Icon: CheckCircle2,
   },
   partial: {
-    badge: 'bg-amberwarm-100 text-amberwarm-700 border-amberwarm-500/40',
-    border: 'border-amberwarm-500/40',
+    badge:
+      'bg-amberwarm-100 dark:bg-amber-950/50 text-amberwarm-700 dark:text-amber-300 border-amberwarm-500/40 dark:border-amber-600/50',
+    border: 'border-amberwarm-500/40 dark:border-amber-600/50',
     Icon: Clock,
   },
   pending: {
-    badge: 'bg-orange-100 text-orange-800 border-orange-300',
-    border: 'border-orange-300/80',
+    badge:
+      'bg-orange-100 dark:bg-orange-950/50 text-orange-800 dark:text-orange-300 border-orange-300 dark:border-orange-700/60',
+    border: 'border-orange-300/80 dark:border-orange-700/60',
     Icon: Clock,
   },
   mismatch: {
-    badge: 'bg-red-100 text-red-800 border-red-300',
-    border: 'border-red-300',
+    badge:
+      'bg-red-100 dark:bg-red-950/50 text-red-800 dark:text-red-300 border-red-300 dark:border-red-800/70',
+    border: 'border-red-300 dark:border-red-800/70',
     Icon: AlertTriangle,
   },
   draft: {
-    badge: 'bg-stone-100 text-stone-700 border-stone-300',
-    border: 'border-stone-200',
+    badge:
+      'bg-stone-100 dark:bg-forest-800 text-stone-700 dark:text-forest-200 border-stone-300 dark:border-forest-700',
+    border: 'border-stone-200 dark:border-forest-700',
     Icon: Clock,
   },
 };
@@ -63,13 +68,13 @@ function CropIcon({ crop }: { crop: string }) {
   const isOilseed = crop.toLowerCase() === 'sarson';
   if (isOilseed) {
     return (
-      <div className="w-12 h-12 rounded-2xl bg-amberwarm-100 text-amberwarm-700 flex items-center justify-center shrink-0">
+      <div className="w-12 h-12 rounded-2xl bg-amberwarm-100 dark:bg-amber-950/50 text-amberwarm-700 dark:text-amber-300 flex items-center justify-center shrink-0">
         <Sprout className="w-6 h-6" strokeWidth={2.4} />
       </div>
     );
   }
   return (
-    <div className="w-12 h-12 rounded-2xl bg-harvest-100 text-harvest-800 flex items-center justify-center shrink-0">
+    <div className="w-12 h-12 rounded-2xl bg-harvest-100 dark:bg-emerald-950/60 text-harvest-800 dark:text-emerald-300 flex items-center justify-center shrink-0">
       <Wheat className="w-6 h-6" strokeWidth={2.4} />
     </div>
   );
@@ -135,19 +140,19 @@ export function HistoryScreen({
 
   return (
     <div className="px-4 py-4 space-y-3.5">
-      <h1 className="text-2xl font-extrabold text-stone-900">
+      <h1 className="text-2xl font-extrabold text-stone-900 dark:text-forest-50">
         {t.history.title}
       </h1>
 
       {/* Simple Search Bar */}
-      <div className="flex items-center rounded-2xl bg-white border-2 border-stone-200 focus-within:border-harvest-700 px-3.5 shadow-sm">
-        <Search className="w-5 h-5 text-stone-400 shrink-0" />
+      <div className="flex items-center rounded-2xl bg-white dark:bg-forest-850 border-2 border-stone-200 dark:border-forest-700 focus-within:border-harvest-700 dark:focus-within:border-emerald-400 px-3.5 shadow-sm">
+        <Search className="w-5 h-5 text-stone-400 dark:text-forest-200 shrink-0" />
         <input
           type="search"
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
           placeholder={h3.searchPlaceholder}
-          className="w-full min-h-[50px] bg-transparent pl-2.5 text-sm font-bold text-stone-900 placeholder:text-stone-400 focus:outline-none"
+          className="w-full min-h-[50px] bg-transparent pl-2.5 text-sm font-bold text-stone-900 dark:text-forest-50 placeholder:text-stone-400 dark:placeholder:text-forest-200/70 focus:outline-none"
         />
       </div>
 
@@ -162,8 +167,8 @@ export function HistoryScreen({
               onClick={() => onChangeFilter(item.id)}
               className={`min-h-[48px] px-4 rounded-2xl text-xs sm:text-sm font-extrabold border-2 whitespace-nowrap shrink-0 transition active:scale-95 ${
                 active
-                  ? 'bg-harvest-700 text-white border-harvest-700 shadow-sm'
-                  : 'bg-white text-stone-700 border-stone-200'
+                  ? 'bg-harvest-700 dark:bg-harvest-600 text-white border-harvest-700 dark:border-emerald-500 shadow-sm'
+                  : 'bg-white dark:bg-forest-850 text-stone-700 dark:text-forest-200 border-stone-200 dark:border-forest-700'
               }`}
             >
               {item.label}
@@ -178,7 +183,7 @@ export function HistoryScreen({
           aria-label="Filter by crop"
           value={cropFilter}
           onChange={(e) => setCropFilter(e.target.value)}
-          className="min-h-[46px] rounded-2xl border-2 border-stone-200 bg-white px-3 text-xs font-extrabold text-stone-800 focus:border-harvest-700 focus:outline-none"
+          className="min-h-[46px] rounded-2xl border-2 border-stone-200 dark:border-forest-700 bg-white dark:bg-forest-850 px-3 text-xs font-extrabold text-stone-800 dark:text-forest-50 focus:border-harvest-700 dark:focus:border-emerald-400 focus:outline-none"
         >
           <option value="all">{h3.allCrops}</option>
           {uniqueCrops.map((crop) => (
@@ -192,7 +197,7 @@ export function HistoryScreen({
           aria-label="Filter by date"
           value={dateRange}
           onChange={(e) => setDateRange(e.target.value as 'all' | '7d' | '30d')}
-          className="min-h-[46px] rounded-2xl border-2 border-stone-200 bg-white px-3 text-xs font-extrabold text-stone-800 focus:border-harvest-700 focus:outline-none"
+          className="min-h-[46px] rounded-2xl border-2 border-stone-200 dark:border-forest-700 bg-white dark:bg-forest-850 px-3 text-xs font-extrabold text-stone-800 dark:text-forest-50 focus:border-harvest-700 dark:focus:border-emerald-400 focus:outline-none"
         >
           <option value="all">{h3.allTime}</option>
           <option value="7d">{h3.last7Days}</option>
@@ -202,25 +207,25 @@ export function HistoryScreen({
 
       {/* Sales Cards or Clean Empty State */}
       {sales.length === 0 ? (
-        <div className="rounded-3xl bg-white border-2 border-harvest-600/25 p-6 text-center space-y-4 shadow-sm mt-2">
-          <div className="w-20 h-20 rounded-full bg-harvest-100 text-harvest-700 flex items-center justify-center mx-auto">
+        <div className="rounded-3xl bg-white dark:bg-forest-850 border-2 border-harvest-600/25 dark:border-forest-700 p-6 text-center space-y-4 shadow-sm mt-2">
+          <div className="w-20 h-20 rounded-full bg-harvest-100 dark:bg-emerald-950/60 text-harvest-700 dark:text-emerald-300 flex items-center justify-center mx-auto">
             <Mic className="w-10 h-10" strokeWidth={2.4} />
           </div>
-          <p className="text-lg font-extrabold text-stone-900 leading-snug">
+          <p className="text-lg font-extrabold text-stone-900 dark:text-forest-50 leading-snug">
             {emptyCopy.historyNoSalesYet}
           </p>
           <button
             type="button"
             onClick={onOpenVoiceModal}
-            className="w-full min-h-[60px] rounded-2xl bg-harvest-700 hover:bg-harvest-800 text-white text-base font-extrabold flex items-center justify-center gap-2 shadow-md active:scale-[0.98] transition"
+            className="w-full min-h-[60px] rounded-2xl bg-harvest-700 hover:bg-harvest-800 dark:bg-harvest-600 dark:hover:bg-harvest-700 text-white text-base font-extrabold flex items-center justify-center gap-2 shadow-md active:scale-[0.98] transition"
           >
             <Mic className="w-5 h-5" strokeWidth={2.5} />
             {emptyCopy.historySpeakFirstSaleBtn}
           </button>
         </div>
       ) : filteredSales.length === 0 ? (
-        <div className="rounded-3xl bg-white border-2 border-dashed border-stone-300 p-8 text-center">
-          <p className="text-base font-extrabold text-stone-700">
+        <div className="rounded-3xl bg-white dark:bg-forest-850 border-2 border-dashed border-stone-300 dark:border-forest-700 p-8 text-center">
+          <p className="text-base font-extrabold text-stone-700 dark:text-forest-200">
             {emptyCopy.historyNoMatchText}
           </p>
         </div>
@@ -234,7 +239,7 @@ export function HistoryScreen({
             return (
               <article
                 key={sale.id}
-                className={`rounded-3xl bg-white border-2 ${style.border} p-4 shadow-sm transition`}
+                className={`rounded-3xl bg-white dark:bg-forest-850 border-2 ${style.border} p-4 shadow-sm transition`}
               >
                 <button
                   type="button"
@@ -245,10 +250,10 @@ export function HistoryScreen({
                     <div className="flex items-center gap-3 min-w-0">
                       <CropIcon crop={sale.crop} />
                       <div className="min-w-0">
-                        <h2 className="text-lg font-extrabold text-stone-900 truncate">
+                        <h2 className="text-lg font-extrabold text-stone-900 dark:text-forest-50 truncate">
                           {getCropDisplayName(sale.crop, language)}
                         </h2>
-                        <p className="text-sm font-bold text-stone-700">
+                        <p className="text-sm font-bold text-stone-700 dark:text-forest-200">
                           {sale.quantity} {t.units[sale.unit]} ×{' '}
                           {formatINR(sale.ratePerUnit)}
                         </p>
@@ -264,31 +269,31 @@ export function HistoryScreen({
                   </div>
 
                   {/* Expected vs Balance bar */}
-                  <div className="mt-3.5 pt-3 border-t border-stone-100 flex items-end justify-between gap-2">
+                  <div className="mt-3.5 pt-3 border-t border-stone-100 dark:border-forest-700 flex items-end justify-between gap-2">
                     <div>
-                      <p className="text-xs font-semibold text-stone-500">
+                      <p className="text-xs font-semibold text-stone-500 dark:text-forest-200">
                         {t.history.expectedLabel}
                       </p>
-                      <p className="text-xl font-extrabold text-stone-900">
+                      <p className="text-xl font-extrabold text-stone-900 dark:text-forest-50">
                         {formatINR(sale.expectedPayment)}
                       </p>
                     </div>
 
                     {balance > 0 ? (
                       <div className="text-right">
-                        <p className="text-xs font-semibold text-amberwarm-700">
+                        <p className="text-xs font-semibold text-amberwarm-700 dark:text-amber-300">
                           {t.history.balanceLabel}
                         </p>
-                        <p className="text-lg font-extrabold text-amberwarm-700">
+                        <p className="text-lg font-extrabold text-amberwarm-700 dark:text-amber-300">
                           {formatINR(balance)}
                         </p>
                       </div>
                     ) : (
                       <div className="text-right">
-                        <p className="text-xs font-semibold text-harvest-700">
+                        <p className="text-xs font-semibold text-harvest-700 dark:text-emerald-300">
                           {t.history.receivedLabel}
                         </p>
-                        <p className="text-lg font-extrabold text-harvest-700">
+                        <p className="text-lg font-extrabold text-harvest-700 dark:text-emerald-300">
                           {formatINR(sale.actualReceived)}
                         </p>
                       </div>
@@ -296,7 +301,7 @@ export function HistoryScreen({
                   </div>
 
                   {/* Meta line */}
-                  <div className="mt-2.5 flex items-center justify-between text-xs font-semibold text-stone-500 gap-2">
+                  <div className="mt-2.5 flex items-center justify-between text-xs font-semibold text-stone-500 dark:text-forest-200 gap-2">
                     <span className="inline-flex items-center gap-1 truncate">
                       <MapPin className="w-3.5 h-3.5 shrink-0" />
                       <span className="truncate">{sale.buyerOrMandi}</span>
@@ -304,7 +309,7 @@ export function HistoryScreen({
                     <span className="inline-flex items-center gap-1 shrink-0">
                       <Calendar className="w-3.5 h-3.5" />
                       {sale.saleDate}
-                      <ChevronRight className="w-4 h-4 ml-0.5 text-stone-400" />
+                      <ChevronRight className="w-4 h-4 ml-0.5 text-stone-400 dark:text-forest-200" />
                     </span>
                   </div>
                 </button>

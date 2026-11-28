@@ -20,10 +20,16 @@ export function App() {
   const {
     sales,
     language,
+    farmerName,
     phoneNumber,
     onboardingDone,
+    theme,
+    autoSpeak,
     summary,
     setLanguage,
+    setFarmerName,
+    setTheme,
+    setAutoSpeak,
     completeOnboarding,
     logout,
     saveSale,
@@ -110,9 +116,9 @@ export function App() {
     : null;
 
   return (
-    <div className="min-h-screen w-full bg-cream-200/70 sm:py-6 sm:px-4 flex items-stretch sm:items-center justify-center">
+    <div className="min-h-screen w-full bg-cream-200/70 dark:bg-forest-950 sm:py-6 sm:px-4 flex items-stretch sm:items-center justify-center transition-colors">
       {/* Mobile-first full-screen on phone, clean centred phone frame on desktop */}
-      <div className="relative w-full sm:max-w-[430px] min-h-screen sm:min-h-[820px] sm:max-h-[900px] bg-cream-100 sm:rounded-[36px] sm:border-[6px] sm:border-stone-800/90 sm:shadow-2xl flex flex-col overflow-hidden">
+      <div className="relative w-full sm:max-w-[430px] min-h-screen sm:min-h-[820px] sm:max-h-[900px] bg-cream-100 dark:bg-forest-900 sm:rounded-[36px] sm:border-[6px] sm:border-stone-800/90 dark:sm:border-forest-700 sm:shadow-2xl flex flex-col overflow-hidden transition-colors">
         {showSplash && (
           <SplashIntro language={language} onComplete={handleSplashComplete} />
         )}
@@ -172,7 +178,13 @@ export function App() {
                 <ProfileScreen
                   language={language}
                   phoneNumber={phoneNumber}
+                  farmerName={farmerName}
+                  theme={theme}
+                  autoSpeak={autoSpeak}
                   onOpenLanguagePicker={() => setLanguagePickerOpen(true)}
+                  onSaveFarmerName={setFarmerName}
+                  onToggleTheme={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
+                  onToggleAutoSpeak={() => setAutoSpeak(!autoSpeak)}
                   onClearAllData={clearAllMyData}
                   onLoadDemoData={loadDemoData}
                   onLogout={logout}

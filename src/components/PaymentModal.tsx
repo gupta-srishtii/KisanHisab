@@ -10,6 +10,7 @@ import {
   Wallet,
   X,
 } from 'lucide-react';
+import { EMPTY_AND_PROFILE_COPY } from '../i18n/emptyStateTranslations';
 import { PHASE3_COPY } from '../i18n/phase3Translations';
 import { getCropDisplayName, TRANSLATIONS } from '../i18n/translations';
 import { formatINR } from '../store/salesStore';
@@ -181,73 +182,86 @@ export function PaymentModal({
         {/* VIEW 1: PAYMENTS LIST (Pending / Partial / Mismatch first) */}
         {!activeSale && (
           <div className="space-y-3">
-            {confirmedSales.every(
-              (s) => s.status === 'paid' && s.actualReceived === s.expectedPayment
-            ) && (
-              <div className="rounded-2xl bg-emerald-100 border border-emerald-300 px-4 py-3 text-sm font-extrabold text-harvest-900 flex items-center gap-2">
-                <CheckCircle2 className="w-5 h-5 shrink-0" />
-                {p.allSettled}
+            {confirmedSales.length === 0 ? (
+              <div className="rounded-3xl bg-white border-2 border-stone-200 p-8 text-center space-y-3">
+                <div className="w-16 h-16 rounded-full bg-amberwarm-100 text-amberwarm-700 flex items-center justify-center mx-auto">
+                  <Wallet className="w-8 h-8" strokeWidth={2.3} />
+                </div>
+                <p className="text-lg font-extrabold text-stone-800">
+                  {EMPTY_AND_PROFILE_COPY[language].paymentsNoPendingYet}
+                </p>
               </div>
-            )}
+            ) : (
+              <>
+                {confirmedSales.every(
+                  (s) => s.status === 'paid' && s.actualReceived === s.expectedPayment
+                ) && (
+                  <div className="rounded-2xl bg-emerald-100 border border-emerald-300 px-4 py-3 text-sm font-extrabold text-harvest-900 flex items-center gap-2">
+                    <CheckCircle2 className="w-5 h-5 shrink-0" />
+                    {p.allSettled}
+                  </div>
+                )}
 
-            {confirmedSales.map((sale) => {
-              const balance = Math.max(0, sale.expectedPayment - sale.actualReceived);
-              const isPaid = sale.status === 'paid' && balance === 0;
-              const isMismatch = sale.status === 'mismatch';
+                {confirmedSales.map((sale) => {
+                  const balance = Math.max(0, sale.expectedPayment - sale.actualReceived);
+                  const isPaid = sale.status === 'paid' && balance === 0;
+                  const isMismatch = sale.status === 'mismatch';
 
-              return (
-                <button
-                  key={sale.id}
-                  type="button"
-                  onClick={() => handleSelectSale(sale)}
-                  className={`w-full rounded-3xl bg-white border-2 p-4 text-left shadow-sm active:scale-[0.98] transition flex items-center justify-between gap-3 ${
-                    isPaid
-                      ? 'border-stone-200 opacity-85'
-                      : isMismatch
-                      ? 'border-red-300'
-                      : 'border-amberwarm-500/50'
-                  }`}
-                >
-                  <div className="min-w-0">
-                    <p className="text-lg font-extrabold text-stone-900 truncate">
-                      {getCropDisplayName(sale.crop, language)}
-                    </p>
-                    <p className="text-xs font-bold text-stone-500 truncate">
-                      {sale.buyerOrMandi} • {sale.saleDate}
-                    </p>
-                    <span
-                      className={`inline-block mt-1.5 px-2.5 py-0.5 rounded-full text-xs font-extrabold ${
+                  return (
+                    <button
+                      key={sale.id}
+                      type="button"
+                      onClick={() => handleSelectSale(sale)}
+                      className={`w-full rounded-3xl bg-white border-2 p-4 text-left shadow-sm active:scale-[0.98] transition flex items-center justify-between gap-3 ${
                         isPaid
-                          ? 'bg-emerald-100 text-harvest-800'
+                          ? 'border-stone-200 opacity-85'
                           : isMismatch
-                          ? 'bg-red-100 text-red-800'
-                          : 'bg-amberwarm-100 text-amberwarm-700'
+                          ? 'border-red-300'
+                          : 'border-amberwarm-500/50'
                       }`}
                     >
-                      {t.statusLabels[sale.status]}
-                    </span>
-                  </div>
+                      <div className="min-w-0">
+                        <p className="text-lg font-extrabold text-stone-900 truncate">
+                          {getCropDisplayName(sale.crop, language)}
+                        </p>
+                        <p className="text-xs font-bold text-stone-500 truncate">
+                          {sale.buyerOrMandi} • {sale.saleDate}
+                        </p>
+                        <span
+                          className={`inline-block mt-1.5 px-2.5 py-0.5 rounded-full text-xs font-extrabold ${
+                            isPaid
+                              ? 'bg-emerald-100 text-harvest-800'
+                              : isMismatch
+                              ? 'bg-red-100 text-red-800'
+                              : 'bg-amberwarm-100 text-amberwarm-700'
+                          }`}
+                        >
+                          {t.statusLabels[sale.status]}
+                        </span>
+                      </div>
 
-                  <div className="text-right shrink-0">
-                    <p className="text-xs font-bold text-stone-500">
-                      {t.history.expectedLabel}
-                    </p>
-                    <p className="text-xl font-extrabold text-stone-900">
-                      {formatINR(sale.expectedPayment)}
-                    </p>
-                    {!isPaid && (
-                      <p
-                        className={`text-sm font-extrabold mt-0.5 ${
-                          isMismatch ? 'text-red-700' : 'text-amberwarm-700'
-                        }`}
-                      >
-                        {formatINR(balance)}
-                      </p>
-                    )}
-                  </div>
-                </button>
-              );
-            })}
+                      <div className="text-right shrink-0">
+                        <p className="text-xs font-bold text-stone-500">
+                          {t.history.expectedLabel}
+                        </p>
+                        <p className="text-xl font-extrabold text-stone-900">
+                          {formatINR(sale.expectedPayment)}
+                        </p>
+                        {!isPaid && (
+                          <p
+                            className={`text-sm font-extrabold mt-0.5 ${
+                              isMismatch ? 'text-red-700' : 'text-amberwarm-700'
+                            }`}
+                          >
+                            {formatINR(balance)}
+                          </p>
+                        )}
+                      </div>
+                    </button>
+                  );
+                })}
+              </>
+            )}
           </div>
         )}
 

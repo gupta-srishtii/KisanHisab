@@ -6,10 +6,12 @@ import {
   ChevronRight,
   Clock,
   MapPin,
+  Mic,
   Search,
   Sprout,
   Wheat,
 } from 'lucide-react';
+import { EMPTY_AND_PROFILE_COPY } from '../i18n/emptyStateTranslations';
 import { PHASE3_COPY } from '../i18n/phase3Translations';
 import { getCropDisplayName, TRANSLATIONS } from '../i18n/translations';
 import { formatINR } from '../store/salesStore';
@@ -23,6 +25,7 @@ interface HistoryScreenProps {
   filter: HistoryStatusFilter;
   onChangeFilter: (filter: HistoryStatusFilter) => void;
   onSelectSale: (sale: Sale) => void;
+  onOpenVoiceModal: () => void;
 }
 
 const STATUS_STYLE: Record<
@@ -86,6 +89,7 @@ export function HistoryScreen({
   filter,
   onChangeFilter,
   onSelectSale,
+  onOpenVoiceModal,
 }: HistoryScreenProps) {
   const [searchQuery, setSearchQuery] = useState('');
   const [cropFilter, setCropFilter] = useState<string>('all');
@@ -93,6 +97,7 @@ export function HistoryScreen({
 
   const t = TRANSLATIONS[language];
   const h3 = PHASE3_COPY[language].historyExtra;
+  const emptyCopy = EMPTY_AND_PROFILE_COPY[language];
 
   const uniqueCrops = Array.from(new Set(sales.map((s) => s.crop))).filter(Boolean);
 
@@ -195,14 +200,28 @@ export function HistoryScreen({
         </select>
       </div>
 
-      {/* Sales Cards */}
-      {filteredSales.length === 0 ? (
-        <div className="rounded-3xl bg-white border-2 border-dashed border-stone-300 p-8 text-center">
-          <p className="text-lg font-extrabold text-stone-800">
-            {t.history.emptyTitle}
+      {/* Sales Cards or Clean Empty State */}
+      {sales.length === 0 ? (
+        <div className="rounded-3xl bg-white border-2 border-harvest-600/25 p-6 text-center space-y-4 shadow-sm mt-2">
+          <div className="w-20 h-20 rounded-full bg-harvest-100 text-harvest-700 flex items-center justify-center mx-auto">
+            <Mic className="w-10 h-10" strokeWidth={2.4} />
+          </div>
+          <p className="text-lg font-extrabold text-stone-900 leading-snug">
+            {emptyCopy.historyNoSalesYet}
           </p>
-          <p className="text-sm font-medium text-stone-600 mt-1">
-            {t.history.emptyDesc}
+          <button
+            type="button"
+            onClick={onOpenVoiceModal}
+            className="w-full min-h-[60px] rounded-2xl bg-harvest-700 hover:bg-harvest-800 text-white text-base font-extrabold flex items-center justify-center gap-2 shadow-md active:scale-[0.98] transition"
+          >
+            <Mic className="w-5 h-5" strokeWidth={2.5} />
+            {emptyCopy.historySpeakFirstSaleBtn}
+          </button>
+        </div>
+      ) : filteredSales.length === 0 ? (
+        <div className="rounded-3xl bg-white border-2 border-dashed border-stone-300 p-8 text-center">
+          <p className="text-base font-extrabold text-stone-700">
+            {emptyCopy.historyNoMatchText}
           </p>
         </div>
       ) : (

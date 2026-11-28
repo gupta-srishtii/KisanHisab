@@ -1,3 +1,4 @@
+import { EMPTY_AND_PROFILE_COPY } from '../i18n/emptyStateTranslations';
 import { getCropDisplayName, TRANSLATIONS } from '../i18n/translations';
 import type { AppLanguage, Sale } from '../types/sale';
 import { formatINRPlain } from './calculations';
@@ -296,6 +297,38 @@ export function answerVoiceQuestion(
 ): VoiceQAResult {
   const confirmedSales = sales.filter((s) => s.status !== 'draft');
   const intent = classifyQuestion(transcript);
+
+  if (confirmedSales.length === 0) {
+    const t = TRANSLATIONS[language];
+    const emptyCopy = EMPTY_AND_PROFILE_COPY[language];
+    const hindiCopy = EMPTY_AND_PROFILE_COPY.hi;
+    const englishCopy = EMPTY_AND_PROFILE_COPY.en;
+
+    const titleMap: Record<VoiceQAIntent, string> = {
+      total_sales: t.totalSales,
+      pending_payments: t.pendingPayments,
+      total_deductions: t.history.deductionsLabel,
+      expected_payment: t.history.expectedLabel,
+      last_crop_rate: t.history.title,
+    };
+
+    const speechAnswer =
+      language === 'hinglish'
+        ? hindiCopy.qaNoSalesSentence
+        : emptyCopy.qaNoSalesSentence;
+
+    return {
+      intent,
+      title: titleMap[intent],
+      primaryFigure: '₹0',
+      breakdown: emptyCopy.qaZeroSalesLabel,
+      displayAnswer: emptyCopy.qaNoSalesSentence,
+      speechAnswer,
+      hindiFallbackText: hindiCopy.qaNoSalesSentence,
+      englishFallbackText: englishCopy.qaNoSalesSentence,
+    };
+  }
+
   const cropFilter = extractCrop(normalizeNumberWords(transcript));
 
   const display = formatAnswerForLanguage(intent, confirmedSales, cropFilter, language);

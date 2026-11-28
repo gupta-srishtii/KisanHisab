@@ -3,11 +3,13 @@ import { SAMPLE_SALES } from '../data/sampleSales';
 import type { AppLanguage, Sale, SaleDeductions, SaleStatus, SaleUnit } from '../types/sale';
 import { calculateSaleTotals, getTodayISODate, sanitizeAmount } from '../utils/calculations';
 
-const SALES_STORAGE_KEY = 'kisanhisab_sales_v1';
+const LEGACY_SALES_STORAGE_KEY = 'kisanhisab_sales_v1';
 const LANGUAGE_STORAGE_KEY = 'kisanhisab_language_v1';
 const FARMER_NAME_STORAGE_KEY = 'kisanhisab_farmer_name_v1';
 const PHONE_STORAGE_KEY = 'kisanhisab_phone_v1';
 const ONBOARDING_STORAGE_KEY = 'kisanhisab_onboarding_done_v1';
+
+const SAMPLE_SALE_IDS = new Set(SAMPLE_SALES.map((sale) => sale.id));
 
 const VALID_LANGUAGES: readonly AppLanguage[] = [
   'hi',
@@ -70,32 +72,65 @@ function safeRemoveItem(key: string): void {
   }
 }
 
-function seedAndLoadSales(): Sale[] {
-  const raw = safeGetItem(SALES_STORAGE_KEY);
-  if (raw === null) {
-    const initial = SAMPLE_SALES.map((sale) => ({
-      ...sale,
-      deductions: { ...sale.deductions },
-    }));
-    safeSetItem(SALES_STORAGE_KEY, JSON.stringify(initial));
-    return initial;
-  }
+function getSalesStorageKey(phoneNumber: string): string {
+  const clean = phoneNumber.replace(/\D/g, '').slice(0, 10);
+  return clean ? `kisanhisab_sales_${clean}` : 'kisanhisab_sales_guest';
+}
 
+function getDemoFlagKey(phoneNumber: string): string {
+  const clean = phoneNumber.replace(/\D/g, '').slice(0, 10);
+  return clean ? `kisanhisab_demo_loaded_${clean}` : 'kisanhisab_demo_loaded_guest';
+}
+
+function parseSalesArray(raw: string | null): Sale[] {
+  if (!raw) return [];
   try {
     const parsed = JSON.parse(raw);
-    if (Array.isArray(parsed)) {
-      return parsed as Sale[];
-    }
+    return Array.isArray(parsed) ? (parsed as Sale[]) : [];
   } catch {
-    // Fall back to sample data if storage was corrupted
+    return [];
+  }
+}
+
+/**
+ * Loads sales strictly for the active phone number.
+ * Never auto-seeds dummy/sample data.
+ * Strips legacy auto-seeded sample IDs unless the user explicitly clicked "Load Demo Data".
+ */
+function loadSalesForPhone(phoneNumber: string): Sale[] {
+  const clean = phoneNumber.replace(/\D/g, '').slice(0, 10);
+  if (!clean) return [];
+
+  const key = getSalesStorageKey(clean);
+  const demoExplicitlyLoaded = safeGetItem(getDemoFlagKey(clean)) === 'true';
+
+  // Migrate any real (non-sample) user records from legacy v1 key once, discarding legacy dummy rows
+  const legacyRaw = safeGetItem(LEGACY_SALES_STORAGE_KEY);
+  const scopedRaw = safeGetItem(key);
+
+  if (scopedRaw === null && legacyRaw !== null) {
+    const legacySales = parseSalesArray(legacyRaw).filter(
+      (sale) => !SAMPLE_SALE_IDS.has(sale.id)
+    );
+    safeSetItem(key, JSON.stringify(legacySales));
+    safeRemoveItem(LEGACY_SALES_STORAGE_KEY);
+    return legacySales;
   }
 
-  const fallback = SAMPLE_SALES.map((sale) => ({
-    ...sale,
-    deductions: { ...sale.deductions },
-  }));
-  safeSetItem(SALES_STORAGE_KEY, JSON.stringify(fallback));
-  return fallback;
+  if (legacyRaw !== null) {
+    safeRemoveItem(LEGACY_SALES_STORAGE_KEY);
+  }
+
+  const parsed = parseSalesArray(scopedRaw);
+  if (!demoExplicitlyLoaded) {
+    const cleaned = parsed.filter((sale) => !SAMPLE_SALE_IDS.has(sale.id));
+    if (cleaned.length !== parsed.length) {
+      safeSetItem(key, JSON.stringify(cleaned));
+    }
+    return cleaned;
+  }
+
+  return parsed;
 }
 
 function loadLanguage(): AppLanguage {
@@ -119,12 +154,15 @@ function loadOnboardingDone(): boolean {
   return safeGetItem(ONBOARDING_STORAGE_KEY) === 'true';
 }
 
+const initialPhone = loadPhoneNumber();
+const initialOnboarding = loadOnboardingDone();
+
 let state: StoreState = {
-  sales: seedAndLoadSales(),
+  sales: initialOnboarding && initialPhone ? loadSalesForPhone(initialPhone) : [],
   language: loadLanguage(),
   farmerName: loadFarmerName(),
-  phoneNumber: loadPhoneNumber(),
-  onboardingDone: loadOnboardingDone(),
+  phoneNumber: initialPhone,
+  onboardingDone: initialOnboarding,
 };
 
 function emitChange(): void {
@@ -207,10 +245,12 @@ export const salesStore = {
     const cleanPhone = phoneNumber.replace(/\D/g, '').slice(0, 10);
     safeSetItem(PHONE_STORAGE_KEY, cleanPhone);
     safeSetItem(ONBOARDING_STORAGE_KEY, 'true');
+    const userSales = loadSalesForPhone(cleanPhone);
     state = {
       ...state,
       phoneNumber: cleanPhone,
       onboardingDone: true,
+      sales: userSales,
     };
     emitChange();
   },
@@ -222,6 +262,7 @@ export const salesStore = {
       ...state,
       phoneNumber: '',
       onboardingDone: false,
+      sales: [],
     };
     emitChange();
   },
@@ -263,7 +304,7 @@ export const salesStore = {
       ? state.sales.map((s) => (s.id === record.id ? record : s))
       : [record, ...state.sales];
 
-    safeSetItem(SALES_STORAGE_KEY, JSON.stringify(nextSales));
+    safeSetItem(getSalesStorageKey(state.phoneNumber), JSON.stringify(nextSales));
     state = { ...state, sales: nextSales };
     emitChange();
     return record;
@@ -289,7 +330,7 @@ export const salesStore = {
     };
 
     const nextSales = state.sales.map((s) => (s.id === id ? updated : s));
-    safeSetItem(SALES_STORAGE_KEY, JSON.stringify(nextSales));
+    safeSetItem(getSalesStorageKey(state.phoneNumber), JSON.stringify(nextSales));
     state = { ...state, sales: nextSales };
     emitChange();
     return updated;
@@ -297,17 +338,25 @@ export const salesStore = {
 
   deleteSale(id: string): void {
     const nextSales = state.sales.filter((s) => s.id !== id);
-    safeSetItem(SALES_STORAGE_KEY, JSON.stringify(nextSales));
+    safeSetItem(getSalesStorageKey(state.phoneNumber), JSON.stringify(nextSales));
     state = { ...state, sales: nextSales };
     emitChange();
   },
 
-  resetSampleData(): void {
+  clearAllMyData(): void {
+    safeSetItem(getSalesStorageKey(state.phoneNumber), JSON.stringify([]));
+    safeRemoveItem(getDemoFlagKey(state.phoneNumber));
+    state = { ...state, sales: [] };
+    emitChange();
+  },
+
+  loadDemoData(): void {
     const fresh = SAMPLE_SALES.map((sale) => ({
       ...sale,
       deductions: { ...sale.deductions },
     }));
-    safeSetItem(SALES_STORAGE_KEY, JSON.stringify(fresh));
+    safeSetItem(getDemoFlagKey(state.phoneNumber), 'true');
+    safeSetItem(getSalesStorageKey(state.phoneNumber), JSON.stringify(fresh));
     state = { ...state, sales: fresh };
     emitChange();
   },
@@ -322,7 +371,8 @@ export function useSalesStore(): StoreState & {
   saveSale: (payload: SaveSalePayload) => Sale;
   updatePayment: (id: string, actualReceived: number, status?: SaleStatus) => Sale | null;
   deleteSale: (id: string) => void;
-  resetSampleData: () => void;
+  clearAllMyData: () => void;
+  loadDemoData: () => void;
 } {
   const snapshot = useSyncExternalStore(
     salesStore.subscribe,
@@ -342,6 +392,7 @@ export function useSalesStore(): StoreState & {
     saveSale: salesStore.saveSale,
     updatePayment: salesStore.updatePayment,
     deleteSale: salesStore.deleteSale,
-    resetSampleData: salesStore.resetSampleData,
+    clearAllMyData: salesStore.clearAllMyData,
+    loadDemoData: salesStore.loadDemoData,
   };
 }

@@ -7,6 +7,7 @@ import {
   PlusCircle,
   Wallet,
 } from 'lucide-react';
+import { EMPTY_AND_PROFILE_COPY } from '../i18n/emptyStateTranslations';
 import { TRANSLATIONS } from '../i18n/translations';
 import { formatINR } from '../store/salesStore';
 import type { AppLanguage, AppTab } from '../types/sale';
@@ -17,6 +18,8 @@ interface HomeScreenProps {
   language: AppLanguage;
   totalSales: number;
   pendingPayments: number;
+  salesCount: number;
+  unpaidCount: number;
   onNavigateTab: (tab: AppTab, historyFilter?: 'all' | 'pending') => void;
   onOpenSheet: (sheet: HomeSheetAction) => void;
 }
@@ -25,10 +28,13 @@ export function HomeScreen({
   language,
   totalSales,
   pendingPayments,
+  salesCount,
+  unpaidCount,
   onNavigateTab,
   onOpenSheet,
 }: HomeScreenProps) {
   const t = TRANSLATIONS[language];
+  const e = EMPTY_AND_PROFILE_COPY[language];
 
   return (
     <div className="px-4 py-5 space-y-5">
@@ -67,6 +73,9 @@ export function HomeScreen({
             <p className="text-2xl font-extrabold text-harvest-900 leading-tight mt-0.5">
               {formatINR(totalSales)}
             </p>
+            <p className="text-xs font-bold text-harvest-700/80 mt-0.5">
+              {e.homeSalesCount(salesCount)}
+            </p>
           </div>
         </button>
 
@@ -84,6 +93,9 @@ export function HomeScreen({
             </p>
             <p className="text-2xl font-extrabold text-stone-900 leading-tight mt-0.5">
               {formatINR(pendingPayments)}
+            </p>
+            <p className="text-xs font-bold text-amberwarm-700/80 mt-0.5">
+              {e.homePendingCount(unpaidCount)}
             </p>
           </div>
         </button>

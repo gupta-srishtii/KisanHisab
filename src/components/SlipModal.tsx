@@ -11,6 +11,7 @@ import {
   Sparkles,
   X,
 } from 'lucide-react';
+import { EMPTY_AND_PROFILE_COPY } from '../i18n/emptyStateTranslations';
 import { PHASE3_COPY } from '../i18n/phase3Translations';
 import {
   getCropDisplayName,
@@ -505,6 +506,12 @@ export function SlipModal({
 
             {/* Action Choices */}
             <div className="space-y-2.5 pt-1">
+              {confirmedSales.length === 0 && (
+                <p className="text-xs font-bold text-stone-600 bg-cream-200/70 rounded-xl px-3 py-2 text-center">
+                  {EMPTY_AND_PROFILE_COPY[language].slipNoSavedSalesNote}
+                </p>
+              )}
+
               {confirmedSales.length > 0 && (
                 <button
                   type="button"

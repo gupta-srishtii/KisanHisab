@@ -29,7 +29,8 @@ export function App() {
     saveSale,
     updatePayment,
     deleteSale,
-    resetSampleData,
+    clearAllMyData,
+    loadDemoData,
   } = useSalesStore();
 
   const [showSplash, setShowSplash] = useState(true);
@@ -138,6 +139,8 @@ export function App() {
                   language={language}
                   totalSales={summary.totalSales}
                   pendingPayments={summary.pendingPayments}
+                  salesCount={summary.confirmedCount}
+                  unpaidCount={summary.unpaidCount}
                   onNavigateTab={handleNavigateTab}
                   onOpenSheet={handleOpenSheet}
                 />
@@ -161,6 +164,7 @@ export function App() {
                   filter={historyFilter}
                   onChangeFilter={setHistoryFilter}
                   onSelectSale={(sale) => setSelectedSaleId(sale.id)}
+                  onOpenVoiceModal={() => setVoiceModalOpen(true)}
                 />
               )}
 
@@ -169,7 +173,8 @@ export function App() {
                   language={language}
                   phoneNumber={phoneNumber}
                   onOpenLanguagePicker={() => setLanguagePickerOpen(true)}
-                  onResetSampleData={resetSampleData}
+                  onClearAllData={clearAllMyData}
+                  onLoadDemoData={loadDemoData}
                   onLogout={logout}
                 />
               )}

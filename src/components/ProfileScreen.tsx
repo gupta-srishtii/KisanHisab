@@ -2,11 +2,13 @@ import { useState } from 'react';
 import {
   Check,
   ChevronRight,
+  Database,
   Globe,
   LogOut,
   Phone,
-  RotateCcw,
+  Trash2,
 } from 'lucide-react';
+import { EMPTY_AND_PROFILE_COPY } from '../i18n/emptyStateTranslations';
 import { getLanguageMeta, TRANSLATIONS } from '../i18n/translations';
 import type { AppLanguage } from '../types/sale';
 
@@ -14,7 +16,8 @@ interface ProfileScreenProps {
   language: AppLanguage;
   phoneNumber: string;
   onOpenLanguagePicker: () => void;
-  onResetSampleData: () => void;
+  onClearAllData: () => void;
+  onLoadDemoData: () => void;
   onLogout: () => void;
 }
 
@@ -22,17 +25,29 @@ export function ProfileScreen({
   language,
   phoneNumber,
   onOpenLanguagePicker,
-  onResetSampleData,
+  onClearAllData,
+  onLoadDemoData,
   onLogout,
 }: ProfileScreenProps) {
-  const [resetDone, setResetDone] = useState(false);
+  const [confirmClear, setConfirmClear] = useState(false);
+  const [clearDone, setClearDone] = useState(false);
+  const [demoDone, setDemoDone] = useState(false);
+
   const t = TRANSLATIONS[language];
+  const e = EMPTY_AND_PROFILE_COPY[language];
   const langMeta = getLanguageMeta(language);
 
-  const handleReset = () => {
-    onResetSampleData();
-    setResetDone(true);
-    window.setTimeout(() => setResetDone(false), 2400);
+  const handleConfirmClear = () => {
+    onClearAllData();
+    setConfirmClear(false);
+    setClearDone(true);
+    window.setTimeout(() => setClearDone(false), 2400);
+  };
+
+  const handleLoadDemo = () => {
+    onLoadDemoData();
+    setDemoDone(true);
+    window.setTimeout(() => setDemoDone(false), 2400);
   };
 
   return (
@@ -79,21 +94,66 @@ export function ProfileScreen({
         </span>
       </button>
 
-      {/* Reset Sample Data */}
+      {/* Clear All My Data (with confirmation) */}
+      {!confirmClear ? (
+        <button
+          type="button"
+          onClick={() => setConfirmClear(true)}
+          className="w-full min-h-[58px] rounded-3xl bg-amberwarm-100 border-2 border-amberwarm-500/40 text-amberwarm-700 font-extrabold text-base flex items-center justify-center gap-2 active:scale-[0.98] transition"
+        >
+          {clearDone ? (
+            <>
+              <Check className="w-5 h-5" strokeWidth={2.6} />
+              {e.profileClearSuccess}
+            </>
+          ) : (
+            <>
+              <Trash2 className="w-5 h-5" strokeWidth={2.4} />
+              {e.profileClearAllBtn}
+            </>
+          )}
+        </button>
+      ) : (
+        <div className="rounded-3xl bg-red-50 border-2 border-red-300 p-4 space-y-3 text-center">
+          <p className="text-sm font-extrabold text-stone-900">
+            {e.profileClearConfirmPrompt}
+          </p>
+          <div className="grid grid-cols-2 gap-2.5">
+            <button
+              type="button"
+              onClick={handleConfirmClear}
+              className="min-h-[52px] rounded-2xl bg-red-600 text-white text-sm font-extrabold"
+            >
+              {e.profileClearConfirmYes}
+            </button>
+            <button
+              type="button"
+              onClick={() => setConfirmClear(false)}
+              className="min-h-[52px] rounded-2xl bg-white border-2 border-stone-300 text-stone-800 text-sm font-extrabold"
+            >
+              {e.profileClearCancel}
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Secondary Subtle Button: Load Demo Data (Optional) */}
       <button
         type="button"
-        onClick={handleReset}
-        className="w-full min-h-[60px] rounded-3xl bg-amberwarm-500 hover:bg-amberwarm-600 text-stone-950 font-extrabold text-base flex items-center justify-center gap-2 shadow-sm active:scale-[0.98] transition"
+        onClick={handleLoadDemo}
+        className="w-full min-h-[50px] rounded-2xl bg-cream-200/70 hover:bg-cream-200 border border-stone-300/80 text-stone-700 font-bold text-xs flex items-center justify-center gap-2 active:scale-[0.98] transition"
       >
-        {resetDone ? (
+        {demoDone ? (
           <>
-            <Check className="w-5 h-5" strokeWidth={2.6} />
-            {t.profile.resetSuccess}
+            <Check className="w-4 h-4 text-harvest-700" strokeWidth={2.6} />
+            <span className="text-harvest-800 font-extrabold">
+              {e.profileLoadDemoSuccess}
+            </span>
           </>
         ) : (
           <>
-            <RotateCcw className="w-5 h-5" strokeWidth={2.4} />
-            {t.profile.resetBtn}
+            <Database className="w-4 h-4 text-stone-500" />
+            <span>{e.profileLoadDemoBtn}</span>
           </>
         )}
       </button>

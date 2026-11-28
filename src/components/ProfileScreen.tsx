@@ -1,21 +1,32 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   Check,
   ChevronRight,
   Database,
   Globe,
   LogOut,
+  Moon,
   Phone,
+  Sun,
   Trash2,
+  UserCheck,
+  Volume2,
+  VolumeX,
 } from 'lucide-react';
 import { EMPTY_AND_PROFILE_COPY } from '../i18n/emptyStateTranslations';
 import { getLanguageMeta, TRANSLATIONS } from '../i18n/translations';
-import type { AppLanguage } from '../types/sale';
+import type { AppLanguage, AppTheme } from '../types/sale';
 
 interface ProfileScreenProps {
   language: AppLanguage;
   phoneNumber: string;
+  farmerName: string;
+  theme: AppTheme;
+  autoSpeak: boolean;
   onOpenLanguagePicker: () => void;
+  onSaveFarmerName: (name: string) => void;
+  onToggleTheme: () => void;
+  onToggleAutoSpeak: () => void;
   onClearAllData: () => void;
   onLoadDemoData: () => void;
   onLogout: () => void;
@@ -24,149 +35,272 @@ interface ProfileScreenProps {
 export function ProfileScreen({
   language,
   phoneNumber,
+  farmerName,
+  theme,
+  autoSpeak,
   onOpenLanguagePicker,
+  onSaveFarmerName,
+  onToggleTheme,
+  onToggleAutoSpeak,
   onClearAllData,
   onLoadDemoData,
   onLogout,
 }: ProfileScreenProps) {
-  const [confirmClear, setConfirmClear] = useState(false);
-  const [clearDone, setClearDone] = useState(false);
-  const [demoDone, setDemoDone] = useState(false);
-
   const t = TRANSLATIONS[language];
-  const e = EMPTY_AND_PROFILE_COPY[language];
-  const langMeta = getLanguageMeta(language);
+  const copy = EMPTY_AND_PROFILE_COPY[language];
+  const meta = getLanguageMeta(language);
 
-  const handleConfirmClear = () => {
+  const [nameInput, setNameInput] = useState(farmerName);
+  const [nameSavedFlash, setNameSavedFlash] = useState(false);
+  const [confirmClear, setConfirmClear] = useState(false);
+  const [statusMessage, setStatusMessage] = useState<string | null>(null);
+
+  useEffect(() => {
+    setNameInput(farmerName);
+  }, [farmerName]);
+
+  const handleSaveName = () => {
+    onSaveFarmerName(nameInput.trim());
+    setNameSavedFlash(true);
+    window.setTimeout(() => setNameSavedFlash(false), 1800);
+  };
+
+  const handleClearConfirm = () => {
     onClearAllData();
     setConfirmClear(false);
-    setClearDone(true);
-    window.setTimeout(() => setClearDone(false), 2400);
+    setStatusMessage(copy.profileClearSuccess);
   };
 
   const handleLoadDemo = () => {
     onLoadDemoData();
-    setDemoDone(true);
-    window.setTimeout(() => setDemoDone(false), 2400);
+    setConfirmClear(false);
+    setStatusMessage(copy.profileLoadDemoSuccess);
   };
+
+  const isDark = theme === 'dark';
 
   return (
     <div className="px-4 py-5 space-y-4">
-      <h1 className="text-2xl font-extrabold text-stone-900">
+      <h1 className="text-xl font-extrabold text-stone-900 dark:text-forest-50">
         {t.profile.title}
       </h1>
 
-      {/* Logged-in Phone Number */}
-      <div className="rounded-3xl bg-white border-2 border-stone-200 p-4 flex items-center gap-3.5 shadow-sm">
-        <span className="w-12 h-12 rounded-2xl bg-harvest-100 text-harvest-800 flex items-center justify-center shrink-0">
-          <Phone className="w-6 h-6" strokeWidth={2.4} />
-        </span>
-        <div className="min-w-0">
-          <p className="text-xs font-bold text-stone-500">{t.profile.phoneLabel}</p>
-          <p className="text-xl font-extrabold text-stone-900 tracking-wide">
-            {phoneNumber ? `+91 ${phoneNumber}` : t.profile.notLoggedIn}
-          </p>
-        </div>
-      </div>
+      {/* CARD 1: ACCOUNT (+91 Phone Badge + Optional Editable Farmer Name) */}
+      <section className="rounded-3xl bg-white dark:bg-forest-850 border border-stone-200 dark:border-forest-700 p-4 shadow-sm space-y-3.5">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="w-11 h-11 rounded-2xl bg-harvest-100 dark:bg-emerald-950/60 text-harvest-800 dark:text-emerald-300 flex items-center justify-center shrink-0">
+              <UserCheck className="w-6 h-6" strokeWidth={2.2} />
+            </div>
+            <div className="min-w-0">
+              <p className="text-xs font-extrabold uppercase tracking-wider text-stone-500 dark:text-forest-200">
+                {copy.profileAccountHeading}
+              </p>
+              <p className="text-sm font-extrabold text-stone-900 dark:text-forest-50 truncate">
+                {farmerName || t.profile.phoneLabel}
+              </p>
+            </div>
+          </div>
 
-      {/* Change Language Button (opens 9-language picker) */}
-      <button
-        type="button"
-        onClick={onOpenLanguagePicker}
-        className="w-full min-h-[72px] rounded-3xl bg-white border-2 border-stone-200 p-4 flex items-center justify-between gap-3 shadow-sm active:scale-[0.98] transition text-left"
-      >
-        <div className="flex items-center gap-3.5 min-w-0">
-          <span className="w-12 h-12 rounded-2xl bg-cream-200 text-harvest-800 flex items-center justify-center shrink-0">
-            <Globe className="w-6 h-6" strokeWidth={2.4} />
+          <span className="inline-flex items-center gap-1.5 rounded-2xl bg-harvest-50 dark:bg-emerald-950/50 border border-harvest-200 dark:border-emerald-800/70 px-3 py-1.5 text-xs font-extrabold text-harvest-900 dark:text-emerald-200 shrink-0">
+            <Phone className="w-3.5 h-3.5" />
+            {phoneNumber ? `+91 ${phoneNumber}` : t.profile.notLoggedIn}
           </span>
-          <div className="min-w-0">
-            <p className="text-xs font-bold text-stone-500">
-              {t.profile.languageLabel}
-            </p>
-            <p className="text-lg font-extrabold text-stone-900 truncate">
-              {langMeta.nativeName}
-            </p>
+        </div>
+
+        <div className="pt-2 border-t border-stone-100 dark:border-forest-700 space-y-1.5">
+          <label
+            htmlFor="farmer-name-input"
+            className="text-xs font-bold text-stone-600 dark:text-forest-200"
+          >
+            {copy.profileFarmerNameLabel}
+          </label>
+          <div className="flex items-center gap-2">
+            <input
+              id="farmer-name-input"
+              type="text"
+              value={nameInput}
+              onChange={(e) => setNameInput(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') handleSaveName();
+              }}
+              placeholder={copy.profileFarmerNamePlaceholder}
+              className="flex-1 min-w-0 min-h-[48px] rounded-2xl border-2 border-stone-200 dark:border-forest-700 bg-cream-50 dark:bg-forest-900 px-3.5 text-sm font-bold text-stone-900 dark:text-forest-50 placeholder:text-stone-400 dark:placeholder:text-forest-200/70 focus:border-harvest-700 dark:focus:border-emerald-400 focus:outline-none"
+            />
+            <button
+              type="button"
+              onClick={handleSaveName}
+              className={`min-h-[48px] px-4 rounded-2xl text-xs font-extrabold inline-flex items-center gap-1.5 shrink-0 transition active:scale-95 ${
+                nameSavedFlash
+                  ? 'bg-emerald-600 text-white'
+                  : 'bg-harvest-700 dark:bg-harvest-600 text-white hover:bg-harvest-800'
+              }`}
+            >
+              {nameSavedFlash && <Check className="w-4 h-4" strokeWidth={2.6} />}
+              {nameSavedFlash ? copy.profileSavedNameBtn : copy.profileSaveNameBtn}
+            </button>
           </div>
         </div>
-        <span className="inline-flex items-center gap-1 text-xs font-extrabold text-harvest-700 shrink-0">
-          {t.profile.changeLanguageBtn}
-          <ChevronRight className="w-4 h-4" />
-        </span>
-      </button>
+      </section>
 
-      {/* Clear All My Data (with confirmation) */}
-      {!confirmClear ? (
+      {/* CARD 2: APP SETTINGS (Language + Dark Mode + Auto-Speak) */}
+      <section className="rounded-3xl bg-white dark:bg-forest-850 border border-stone-200 dark:border-forest-700 p-4 shadow-sm space-y-2">
+        <p className="text-xs font-extrabold uppercase tracking-wider text-stone-500 dark:text-forest-200 px-1 pb-1">
+          {copy.profileAppSettingsHeading}
+        </p>
+
+        {/* Language Picker Row */}
         <button
           type="button"
-          onClick={() => setConfirmClear(true)}
-          className="w-full min-h-[58px] rounded-3xl bg-amberwarm-100 border-2 border-amberwarm-500/40 text-amberwarm-700 font-extrabold text-base flex items-center justify-center gap-2 active:scale-[0.98] transition"
+          onClick={onOpenLanguagePicker}
+          className="w-full min-h-[56px] rounded-2xl px-3 flex items-center justify-between gap-3 hover:bg-cream-50 dark:hover:bg-forest-800 active:scale-[0.99] transition text-left"
         >
-          {clearDone ? (
-            <>
-              <Check className="w-5 h-5" strokeWidth={2.6} />
-              {e.profileClearSuccess}
-            </>
-          ) : (
-            <>
-              <Trash2 className="w-5 h-5" strokeWidth={2.4} />
-              {e.profileClearAllBtn}
-            </>
-          )}
-        </button>
-      ) : (
-        <div className="rounded-3xl bg-red-50 border-2 border-red-300 p-4 space-y-3 text-center">
-          <p className="text-sm font-extrabold text-stone-900">
-            {e.profileClearConfirmPrompt}
-          </p>
-          <div className="grid grid-cols-2 gap-2.5">
-            <button
-              type="button"
-              onClick={handleConfirmClear}
-              className="min-h-[52px] rounded-2xl bg-red-600 text-white text-sm font-extrabold"
-            >
-              {e.profileClearConfirmYes}
-            </button>
-            <button
-              type="button"
-              onClick={() => setConfirmClear(false)}
-              className="min-h-[52px] rounded-2xl bg-white border-2 border-stone-300 text-stone-800 text-sm font-extrabold"
-            >
-              {e.profileClearCancel}
-            </button>
-          </div>
-        </div>
-      )}
-
-      {/* Secondary Subtle Button: Load Demo Data (Optional) */}
-      <button
-        type="button"
-        onClick={handleLoadDemo}
-        className="w-full min-h-[50px] rounded-2xl bg-cream-200/70 hover:bg-cream-200 border border-stone-300/80 text-stone-700 font-bold text-xs flex items-center justify-center gap-2 active:scale-[0.98] transition"
-      >
-        {demoDone ? (
-          <>
-            <Check className="w-4 h-4 text-harvest-700" strokeWidth={2.6} />
-            <span className="text-harvest-800 font-extrabold">
-              {e.profileLoadDemoSuccess}
+          <span className="flex items-center gap-3 min-w-0">
+            <span className="w-10 h-10 rounded-xl bg-harvest-100 dark:bg-emerald-950/60 text-harvest-800 dark:text-emerald-300 flex items-center justify-center shrink-0">
+              <Globe className="w-5 h-5" />
             </span>
-          </>
-        ) : (
-          <>
-            <Database className="w-4 h-4 text-stone-500" />
-            <span>{e.profileLoadDemoBtn}</span>
-          </>
-        )}
-      </button>
+            <span className="text-sm font-extrabold text-stone-900 dark:text-forest-50 truncate">
+              {t.profile.languageLabel}
+            </span>
+          </span>
 
-      {/* Log Out */}
-      <button
-        type="button"
-        onClick={onLogout}
-        className="w-full min-h-[58px] rounded-3xl bg-white border-2 border-red-200 text-red-700 font-extrabold text-base flex items-center justify-center gap-2 active:scale-[0.98] transition"
-      >
-        <LogOut className="w-5 h-5" strokeWidth={2.4} />
-        {t.profile.logoutBtn}
-      </button>
+          <span className="flex items-center gap-1.5 shrink-0">
+            <span className="text-sm font-extrabold text-harvest-700 dark:text-emerald-300">
+              {meta.nativeName}
+            </span>
+            <ChevronRight className="w-4 h-4 text-stone-400 dark:text-forest-200" />
+          </span>
+        </button>
+
+        {/* Dark Mode Switch Row */}
+        <div className="min-h-[56px] rounded-2xl px-3 flex items-center justify-between gap-3 border-t border-stone-100 dark:border-forest-700 pt-2">
+          <div className="flex items-center gap-3 min-w-0">
+            <span className="w-10 h-10 rounded-xl bg-amberwarm-100 dark:bg-amber-950/50 text-amberwarm-700 dark:text-amber-300 flex items-center justify-center shrink-0">
+              {isDark ? <Moon className="w-5 h-5" /> : <Sun className="w-5 h-5" />}
+            </span>
+            <span className="text-sm font-extrabold text-stone-900 dark:text-forest-50 truncate">
+              {copy.profileDarkModeLabel}
+            </span>
+          </div>
+
+          <button
+            type="button"
+            role="switch"
+            aria-checked={isDark}
+            aria-label={copy.profileDarkModeLabel}
+            onClick={onToggleTheme}
+            className={`relative inline-flex h-8 w-14 shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent transition-colors focus:outline-none ${
+              isDark
+                ? 'bg-emerald-600'
+                : 'bg-stone-300'
+            }`}
+          >
+            <span
+              className={`pointer-events-none inline-block h-6 w-6 transform rounded-full bg-white shadow transition-transform ${
+                isDark ? 'translate-x-7' : 'translate-x-1'
+              }`}
+            />
+          </button>
+        </div>
+
+        {/* Voice Replies (Auto-Speak) Switch Row */}
+        <div className="min-h-[56px] rounded-2xl px-3 flex items-center justify-between gap-3 border-t border-stone-100 dark:border-forest-700 pt-2">
+          <div className="flex items-center gap-3 min-w-0">
+            <span className="w-10 h-10 rounded-xl bg-harvest-100 dark:bg-emerald-950/60 text-harvest-800 dark:text-emerald-300 flex items-center justify-center shrink-0">
+              {autoSpeak ? <Volume2 className="w-5 h-5" /> : <VolumeX className="w-5 h-5" />}
+            </span>
+            <span className="text-sm font-extrabold text-stone-900 dark:text-forest-50 truncate">
+              {copy.profileVoiceRepliesLabel}
+            </span>
+          </div>
+
+          <button
+            type="button"
+            role="switch"
+            aria-checked={autoSpeak}
+            aria-label={copy.profileVoiceRepliesLabel}
+            onClick={onToggleAutoSpeak}
+            className={`relative inline-flex h-8 w-14 shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent transition-colors focus:outline-none ${
+              autoSpeak
+                ? 'bg-emerald-600'
+                : 'bg-stone-300 dark:bg-forest-700'
+            }`}
+          >
+            <span
+              className={`pointer-events-none inline-block h-6 w-6 transform rounded-full bg-white shadow transition-transform ${
+                autoSpeak ? 'translate-x-7' : 'translate-x-1'
+              }`}
+            />
+          </button>
+        </div>
+      </section>
+
+      {/* CARD 3: DATA & ACCOUNT (Load Demo Data, Clear All Data, Log Out) */}
+      <section className="rounded-3xl bg-white dark:bg-forest-850 border border-stone-200 dark:border-forest-700 p-4 shadow-sm space-y-2.5">
+        <p className="text-xs font-extrabold uppercase tracking-wider text-stone-500 dark:text-forest-200 px-1">
+          {copy.profileDataAccountHeading}
+        </p>
+
+        {statusMessage && (
+          <p className="text-xs font-extrabold text-harvest-800 dark:text-emerald-200 bg-harvest-50 dark:bg-emerald-950/50 border border-harvest-200 dark:border-emerald-800 rounded-xl px-3 py-2 text-center">
+            {statusMessage}
+          </p>
+        )}
+
+        <button
+          type="button"
+          onClick={handleLoadDemo}
+          className="w-full min-h-[56px] rounded-2xl bg-amberwarm-50 dark:bg-amber-950/30 hover:bg-amberwarm-100 dark:hover:bg-amber-950/50 border border-amberwarm-500/35 dark:border-amber-500/35 px-4 flex items-center justify-center gap-2.5 text-sm font-extrabold text-stone-900 dark:text-amber-100 active:scale-[0.99] transition"
+        >
+          <Database className="w-5 h-5 text-amberwarm-700 dark:text-amber-300 shrink-0" />
+          <span>{copy.profileLoadDemoBtn}</span>
+        </button>
+
+        {!confirmClear ? (
+          <button
+            type="button"
+            onClick={() => {
+              setConfirmClear(true);
+              setStatusMessage(null);
+            }}
+            className="w-full min-h-[56px] rounded-2xl bg-red-50 dark:bg-red-950/35 hover:bg-red-100 dark:hover:bg-red-950/55 border border-red-200 dark:border-red-900/60 px-4 flex items-center justify-center gap-2.5 text-sm font-extrabold text-red-700 dark:text-red-300 active:scale-[0.99] transition"
+          >
+            <Trash2 className="w-5 h-5 shrink-0" />
+            <span>{copy.profileClearAllBtn}</span>
+          </button>
+        ) : (
+          <div className="rounded-2xl bg-red-50 dark:bg-red-950/35 border border-red-300 dark:border-red-900/70 p-3 space-y-2.5">
+            <p className="text-xs font-extrabold text-red-800 dark:text-red-200 text-center">
+              {copy.profileClearConfirmPrompt}
+            </p>
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={handleClearConfirm}
+                className="min-h-[48px] rounded-xl bg-red-600 text-white text-xs font-extrabold"
+              >
+                {copy.profileClearConfirmYes}
+              </button>
+              <button
+                type="button"
+                onClick={() => setConfirmClear(false)}
+                className="min-h-[48px] rounded-xl bg-white dark:bg-forest-800 border border-stone-300 dark:border-forest-700 text-stone-800 dark:text-forest-50 text-xs font-extrabold"
+              >
+                {copy.profileClearCancel}
+              </button>
+            </div>
+          </div>
+        )}
+
+        <button
+          type="button"
+          onClick={onLogout}
+          className="w-full min-h-[56px] rounded-2xl bg-cream-100 dark:bg-forest-800 hover:bg-cream-200 dark:hover:bg-forest-700 border border-stone-200 dark:border-forest-700 px-4 flex items-center justify-center gap-2.5 text-sm font-extrabold text-stone-800 dark:text-forest-50 active:scale-[0.99] transition"
+        >
+          <LogOut className="w-5 h-5 text-harvest-700 dark:text-emerald-400 shrink-0" />
+          <span>{t.profile.logoutBtn}</span>
+        </button>
+      </section>
     </div>
   );
 }

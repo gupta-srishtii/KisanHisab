@@ -5,3 +5,9 @@ dist-ssr
 !.env.example
 *.local
 .DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+.vscode/
+.idea/

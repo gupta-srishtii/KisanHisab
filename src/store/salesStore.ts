@@ -9,6 +9,7 @@ import type {
   SaleUnit,
 } from '../types/sale';
 import { calculateSaleTotals, getTodayISODate, sanitizeAmount } from '../utils/calculations';
+import { validateIndianMobile } from '../utils/phoneValidation';
 
 const LEGACY_SALES_STORAGE_KEY = 'kisanhisab_sales_v1';
 const LANGUAGE_STORAGE_KEY = 'kisanhisab_language_v1';
@@ -103,11 +104,6 @@ function parseSalesArray(raw: string | null): Sale[] {
   }
 }
 
-/**
- * Loads sales strictly for the active phone number.
- * Never auto-seeds dummy/sample data.
- * Strips legacy auto-seeded sample IDs unless the user explicitly clicked "Load Demo Data".
- */
 function loadSalesForPhone(phoneNumber: string): Sale[] {
   const clean = phoneNumber.replace(/\D/g, '').slice(0, 10);
   if (!clean) return [];
@@ -115,7 +111,6 @@ function loadSalesForPhone(phoneNumber: string): Sale[] {
   const key = getSalesStorageKey(clean);
   const demoExplicitlyLoaded = safeGetItem(getDemoFlagKey(clean)) === 'true';
 
-  // Migrate any real (non-sample) user records from legacy v1 key once, discarding legacy dummy rows
   const legacyRaw = safeGetItem(LEGACY_SALES_STORAGE_KEY);
   const scopedRaw = safeGetItem(key);
 
@@ -197,6 +192,54 @@ function emitChange(): void {
   for (const listener of listeners) {
     listener();
   }
+}
+
+function syncSalesToBackend(phoneNumber: string, sales: Sale[]): void {
+  if (typeof fetch === 'undefined') return;
+  const check = validateIndianMobile(phoneNumber);
+  if (!check.valid) return;
+
+  void fetch(`/api/sales?phone=${encodeURIComponent(check.digits)}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ sales }),
+  }).catch(() => {
+    // Offline-first: silently ignore when running without Node sales backend
+  });
+}
+
+function hydrateSalesFromBackend(phoneNumber: string): void {
+  if (typeof fetch === 'undefined') return;
+  const check = validateIndianMobile(phoneNumber);
+  if (!check.valid) return;
+
+  void fetch(`/api/sales?phone=${encodeURIComponent(check.digits)}`, {
+    method: 'GET',
+  })
+    .then(async (res) => {
+      if (!res.ok) return null;
+      return (await res.json()) as { sales?: unknown };
+    })
+    .then((payload) => {
+      if (!payload || !Array.isArray(payload.sales)) return;
+      if (state.phoneNumber !== check.digits || !state.onboardingDone) return;
+
+      const remoteSales = payload.sales as Sale[];
+      if (remoteSales.length > 0 && state.sales.length === 0) {
+        safeSetItem(getSalesStorageKey(check.digits), JSON.stringify(remoteSales));
+        state = { ...state, sales: remoteSales };
+        emitChange();
+      } else if (state.sales.length > 0 && remoteSales.length === 0) {
+        syncSalesToBackend(check.digits, state.sales);
+      }
+    })
+    .catch(() => {
+      // Offline or serverless deployment without persistent disk: localStorage remains truth
+    });
+}
+
+if (initialOnboarding && initialPhone) {
+  hydrateSalesFromBackend(initialPhone);
 }
 
 export function formatINR(amount: number): string {
@@ -296,6 +339,7 @@ export const salesStore = {
       sales: userSales,
     };
     emitChange();
+    hydrateSalesFromBackend(cleanPhone);
   },
 
   logout(): void {
@@ -350,6 +394,7 @@ export const salesStore = {
     safeSetItem(getSalesStorageKey(state.phoneNumber), JSON.stringify(nextSales));
     state = { ...state, sales: nextSales };
     emitChange();
+    syncSalesToBackend(state.phoneNumber, nextSales);
     return record;
   },
 
@@ -376,6 +421,7 @@ export const salesStore = {
     safeSetItem(getSalesStorageKey(state.phoneNumber), JSON.stringify(nextSales));
     state = { ...state, sales: nextSales };
     emitChange();
+    syncSalesToBackend(state.phoneNumber, nextSales);
     return updated;
   },
 
@@ -384,6 +430,7 @@ export const salesStore = {
     safeSetItem(getSalesStorageKey(state.phoneNumber), JSON.stringify(nextSales));
     state = { ...state, sales: nextSales };
     emitChange();
+    syncSalesToBackend(state.phoneNumber, nextSales);
   },
 
   clearAllMyData(): void {
@@ -391,6 +438,7 @@ export const salesStore = {
     safeRemoveItem(getDemoFlagKey(state.phoneNumber));
     state = { ...state, sales: [] };
     emitChange();
+    syncSalesToBackend(state.phoneNumber, []);
   },
 
   loadDemoData(): void {
@@ -402,6 +450,7 @@ export const salesStore = {
     safeSetItem(getSalesStorageKey(state.phoneNumber), JSON.stringify(fresh));
     state = { ...state, sales: fresh };
     emitChange();
+    syncSalesToBackend(state.phoneNumber, fresh);
   },
 };
 

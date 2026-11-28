@@ -6,9 +6,11 @@ import {
   Mic,
   MicOff,
   Sparkles,
+  Square,
   Volume2,
   X,
 } from 'lucide-react';
+import { EMPTY_AND_PROFILE_COPY } from '../i18n/emptyStateTranslations';
 import { PHASE3_COPY } from '../i18n/phase3Translations';
 import {
   getCropDisplayName,
@@ -27,6 +29,7 @@ import {
   speakText,
   startVoiceRecognition,
   stopSpeaking,
+  useIsSpeaking,
   type SpeechRecognitionInstance,
 } from '../utils/speech';
 import {
@@ -67,7 +70,9 @@ export function VoiceSaleModal({
 }: VoiceSaleModalProps) {
   const t = TRANSLATIONS[language];
   const p3 = PHASE3_COPY[language].qa;
+  const eCopy = EMPTY_AND_PROFILE_COPY[language];
   const v = t.voice;
+  const isSpeaking = useIsSpeaking();
 
   const recognitionRef = useRef<SpeechRecognitionInstance | null>(null);
   const lastSpokenRef = useRef<string>('');
@@ -367,11 +372,11 @@ export function VoiceSaleModal({
       role="dialog"
       aria-modal="true"
       onClick={closeModal}
-      className="absolute inset-0 z-40 bg-stone-950/60 dark:bg-black/75 backdrop-blur-[2px] flex items-end justify-center"
+      className="fixed inset-0 z-40 bg-stone-950/60 dark:bg-black/75 backdrop-blur-[2px] flex items-end md:items-center justify-center p-0 md:p-6"
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-h-[92%] overflow-y-auto rounded-t-3xl bg-cream-50 dark:bg-forest-850 border-t-2 border-amber-300/70 dark:border-forest-700 p-5 pb-6 shadow-2xl space-y-5"
+        className="w-full md:max-w-xl max-h-[92dvh] md:max-h-[86dvh] overflow-y-auto rounded-t-3xl md:rounded-3xl bg-cream-50 dark:bg-forest-850 border-t-2 md:border-2 border-amber-300/70 dark:border-forest-700 p-5 pb-6 shadow-2xl space-y-5"
       >
         {/* Top bar: 2-pill Mode Switcher (Record Sale | Ask Hisaab) + Close */}
         <div className="flex items-center justify-between gap-2">
@@ -410,6 +415,31 @@ export function VoiceSaleModal({
           </button>
         </div>
 
+        {/* Live Outgoing Native Speech Indicator + Stop Control */}
+        {isSpeaking && (
+          <div className="rounded-2xl bg-harvest-100 dark:bg-emerald-950/60 border border-harvest-600/30 dark:border-emerald-700/60 px-3.5 py-2.5 flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <span className="inline-flex items-end gap-0.5 h-4 shrink-0" aria-hidden="true">
+                <span className="w-1 h-2 bg-harvest-700 dark:bg-emerald-300 rounded-full animate-pulse" />
+                <span className="w-1 h-4 bg-harvest-700 dark:bg-emerald-300 rounded-full animate-pulse [animation-delay:120ms]" />
+                <span className="w-1 h-2.5 bg-harvest-700 dark:bg-emerald-300 rounded-full animate-pulse [animation-delay:240ms]" />
+                <span className="w-1 h-3.5 bg-harvest-700 dark:bg-emerald-300 rounded-full animate-pulse [animation-delay:360ms]" />
+              </span>
+              <span className="text-xs font-extrabold text-harvest-900 dark:text-emerald-200 truncate">
+                {eCopy.voiceSpeakingLabel}
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={stopSpeaking}
+              className="min-h-[38px] px-3 rounded-xl bg-white dark:bg-forest-800 border border-harvest-600/30 dark:border-emerald-700 text-xs font-extrabold text-harvest-900 dark:text-emerald-200 inline-flex items-center gap-1.5 shrink-0 active:scale-95 transition"
+            >
+              <Square className="w-3 h-3 fill-current" />
+              {eCopy.voiceStopLabel}
+            </button>
+          </div>
+        )}
+
         {/* SCREEN A: SPEAK (Record Sale OR Ask Hisaab) */}
         {screen === 'speak' && (
           <div className="flex flex-col items-center text-center space-y-5 pb-1">
@@ -418,7 +448,15 @@ export function VoiceSaleModal({
               onClick={handleReplayPrompt}
               className="inline-flex items-center gap-2.5 px-4 py-2 rounded-2xl bg-cream-200/70 dark:bg-forest-800 text-stone-900 dark:text-forest-50 active:scale-95 transition"
             >
-              <Volume2 className="w-5 h-5 text-harvest-700 dark:text-emerald-400 shrink-0" strokeWidth={2.4} />
+              {isListening ? (
+                <span className="inline-flex items-end gap-0.5 h-4 shrink-0" aria-hidden="true">
+                  <span className="w-1 h-2 bg-red-600 dark:bg-red-400 rounded-full animate-pulse" />
+                  <span className="w-1 h-4 bg-red-600 dark:bg-red-400 rounded-full animate-pulse [animation-delay:100ms]" />
+                  <span className="w-1 h-3 bg-red-600 dark:bg-red-400 rounded-full animate-pulse [animation-delay:200ms]" />
+                </span>
+              ) : (
+                <Volume2 className="w-5 h-5 text-harvest-700 dark:text-emerald-400 shrink-0" strokeWidth={2.4} />
+              )}
               <span className="text-base font-extrabold leading-snug">
                 {isListening
                   ? v.listening
@@ -628,9 +666,16 @@ export function VoiceSaleModal({
               )}
             </button>
 
-            <p className="text-sm font-extrabold text-stone-700 dark:text-forest-200">
-              {isListening ? v.listening : v.answerPromptHint}
-            </p>
+            <div className="inline-flex items-center gap-2 text-sm font-extrabold text-stone-700 dark:text-forest-200">
+              {isListening && (
+                <span className="inline-flex items-end gap-0.5 h-4 shrink-0" aria-hidden="true">
+                  <span className="w-1 h-2 bg-red-600 dark:bg-red-400 rounded-full animate-pulse" />
+                  <span className="w-1 h-4 bg-red-600 dark:bg-red-400 rounded-full animate-pulse [animation-delay:100ms]" />
+                  <span className="w-1 h-3 bg-red-600 dark:bg-red-400 rounded-full animate-pulse [animation-delay:200ms]" />
+                </span>
+              )}
+              <span>{isListening ? v.listening : v.answerPromptHint}</span>
+            </div>
 
             {notice && (
               <p className="text-xs font-extrabold text-amberwarm-700 dark:text-amber-300">{notice}</p>

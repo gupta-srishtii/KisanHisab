@@ -26,6 +26,12 @@ export interface EmptyAndProfileCopy {
   profileClearSuccess: string;
   profileLoadDemoBtn: string;
   profileLoadDemoSuccess: string;
+  voiceSpeakingLabel: string;
+  voiceStopLabel: string;
+  phonePrefixError: string;
+  phoneDummyError: string;
+  phoneIncompleteError: string;
+  phoneValidationSpeech: string;
 }
 
 export const EMPTY_AND_PROFILE_COPY: Record<AppLanguage, EmptyAndProfileCopy> = {
@@ -55,6 +61,12 @@ export const EMPTY_AND_PROFILE_COPY: Record<AppLanguage, EmptyAndProfileCopy> = 
     profileClearSuccess: 'आपका सारा डेटा साफ़ हो गया!',
     profileLoadDemoBtn: 'डेमो डेटा लोड करें (वैकल्पिक)',
     profileLoadDemoSuccess: 'डेमो डेटा लोड हो गया!',
+    voiceSpeakingLabel: 'किसानहिसाब बोल रहा है...',
+    voiceStopLabel: 'रोकें',
+    phonePrefixError: 'असली भारतीय मोबाइल नंबर 6, 7, 8 या 9 से शुरू होना चाहिए।',
+    phoneDummyError: 'नकली या एक जैसे अंकों वाला नंबर मान्य नहीं है। कृपया सही 10 अंकों का नंबर डालें।',
+    phoneIncompleteError: 'कृपया 6, 7, 8 या 9 से शुरू होने वाला पूरा 10 अंकों का मोबाइल नंबर लिखें।',
+    phoneValidationSpeech: 'कृपया 6, 7, 8 या 9 से शुरू होने वाला सही दस अंकों का भारतीय मोबाइल नंबर डालें।',
   },
   hinglish: {
     homeSalesCount: (c) => `${c} bikri`,
@@ -82,6 +94,12 @@ export const EMPTY_AND_PROFILE_COPY: Record<AppLanguage, EmptyAndProfileCopy> = 
     profileClearSuccess: 'Saara data clear ho gaya!',
     profileLoadDemoBtn: 'Load Demo Data (Optional)',
     profileLoadDemoSuccess: 'Demo data load ho gaya!',
+    voiceSpeakingLabel: 'KisanHisab bol raha hai...',
+    voiceStopLabel: 'Rokein',
+    phonePrefixError: 'Asli Indian mobile number 6, 7, 8 ya 9 se shuru hona chahiye.',
+    phoneDummyError: 'Nakli ya ek jaise number allow nahi hain. Sahi 10-digit Indian mobile number daalein.',
+    phoneIncompleteError: '6, 7, 8 ya 9 se shuru hone wala poora 10-digit mobile number daalein.',
+    phoneValidationSpeech: 'कृपया 6, 7, 8 या 9 से शुरू होने वाला सही दस अंकों का भारतीय मोबाइल नंबर डालें।',
   },
   en: {
     homeSalesCount: (c) => `${c} ${c === 1 ? 'sale' : 'sales'}`,
@@ -109,6 +127,12 @@ export const EMPTY_AND_PROFILE_COPY: Record<AppLanguage, EmptyAndProfileCopy> = 
     profileClearSuccess: 'All your sales data has been cleared!',
     profileLoadDemoBtn: 'Load Demo Data (Optional)',
     profileLoadDemoSuccess: 'Demo data loaded!',
+    voiceSpeakingLabel: 'KisanHisab is speaking...',
+    voiceStopLabel: 'Stop',
+    phonePrefixError: 'Enter a real Indian mobile number starting with 6, 7, 8, or 9.',
+    phoneDummyError: 'Repeated or sequential dummy numbers are not allowed. Enter a real 10-digit mobile number.',
+    phoneIncompleteError: 'Please enter all 10 digits starting with 6, 7, 8, or 9.',
+    phoneValidationSpeech: 'Please enter a valid 10-digit Indian mobile number starting with 6, 7, 8, or 9.',
   },
   pa: {
     homeSalesCount: (c) => `${c} ਵਿਕਰੀ`,
@@ -136,6 +160,12 @@ export const EMPTY_AND_PROFILE_COPY: Record<AppLanguage, EmptyAndProfileCopy> = 
     profileClearSuccess: 'ਤੁਹਾਡਾ ਸਾਰਾ ਡਾਟਾ ਸਾਫ਼ ਹੋ ਗਿਆ!',
     profileLoadDemoBtn: 'ਡੈਮੋ ਡਾਟਾ ਲੋਡ ਕਰੋ (ਵਿਕਲਪਿਕ)',
     profileLoadDemoSuccess: 'ਡੈਮੋ ਡਾਟਾ ਲੋਡ ਹੋ ਗਿਆ!',
+    voiceSpeakingLabel: 'ਕਿਸਾਨ ਹਿਸਾਬ ਬੋਲ ਰਿਹਾ ਹੈ...',
+    voiceStopLabel: 'ਰੋਕੋ',
+    phonePrefixError: 'ਭਾਰਤੀ ਮੋਬਾਈਲ ਨੰਬਰ 6, 7, 8 ਜਾਂ 9 ਨਾਲ ਸ਼ੁਰੂ ਹੋਣਾ ਚਾਹੀਦਾ ਹੈ।',
+    phoneDummyError: 'ਨਕਲੀ ਜਾਂ ਇੱਕੋ ਜਿਹੇ ਅੰਕਾਂ ਵਾਲਾ ਨੰਬਰ ਮਨਜ਼ੂਰ ਨਹੀਂ ਹੈ। ਸਹੀ 10 ਅੰਕਾਂ ਦਾ ਨੰਬਰ ਪਾਓ।',
+    phoneIncompleteError: 'ਕਿਰਪਾ ਕਰਕੇ 6, 7, 8 ਜਾਂ 9 ਨਾਲ ਸ਼ੁਰੂ ਹੋਣ ਵਾਲਾ ਪੂਰਾ 10 ਅੰਕਾਂ ਦਾ ਨੰਬਰ ਲਿਖੋ।',
+    phoneValidationSpeech: 'ਕਿਰਪਾ ਕਰਕੇ 6, 7, 8 ਜਾਂ 9 ਨਾਲ ਸ਼ੁਰੂ ਹੋਣ ਵਾਲਾ ਸਹੀ ਦਸ ਅੰਕਾਂ ਦਾ ਮੋਬਾਈਲ ਨੰਬਰ ਭਰੋ।',
   },
   mr: {
     homeSalesCount: (c) => `${c} विक्री`,
@@ -163,6 +193,12 @@ export const EMPTY_AND_PROFILE_COPY: Record<AppLanguage, EmptyAndProfileCopy> = 
     profileClearSuccess: 'तुमचा सर्व डेटा पुसला गेला!',
     profileLoadDemoBtn: 'डेमो डेटा लोड करा (पर्यायी)',
     profileLoadDemoSuccess: 'डेमो डेटा लोड झाला!',
+    voiceSpeakingLabel: 'किसानहिसाब बोलत आहे...',
+    voiceStopLabel: 'थांबवा',
+    phonePrefixError: 'खरा भारतीय मोबाईल नंबर 6, 7, 8 किंवा 9 ने सुरू झाला पाहिजे.',
+    phoneDummyError: 'बनावट किंवा सारखे अंक असलेला नंबर चालणार नाही. कृपया खरा 10 अंकी नंबर टाका.',
+    phoneIncompleteError: 'कृपया 6, 7, 8 किंवा 9 ने सुरू होणारा पूर्ण 10 अंकी मोबाईल नंबर टाका.',
+    phoneValidationSpeech: 'कृपया 6, 7, 8 किंवा 9 ने सुरू होणारा खरा दहा अंकी भारतीय मोबाईल नंबर टाका.',
   },
   gu: {
     homeSalesCount: (c) => `${c} વેચાણ`,
@@ -190,6 +226,12 @@ export const EMPTY_AND_PROFILE_COPY: Record<AppLanguage, EmptyAndProfileCopy> = 
     profileClearSuccess: 'તમારો બધો ડેટા સાફ થઈ ગયો!',
     profileLoadDemoBtn: 'ડેમો ડેટા લોડ કરો (વૈકલ્પિક)',
     profileLoadDemoSuccess: 'ડેમો ડેટા લોડ થયો!',
+    voiceSpeakingLabel: 'કિસાનહિસાબ બોલી રહ્યું છે...',
+    voiceStopLabel: 'રોકો',
+    phonePrefixError: 'સાચો ભારતીય મોબાઇલ નંબર 6, 7, 8 કે 9 થી શરૂ થવો જોઈએ.',
+    phoneDummyError: 'નકલી કે એક સરખા આંકડાવાળો નંબર માન્ય નથી. કૃપા કરીને સાચો 10 અંકનો નંબર નાખો.',
+    phoneIncompleteError: 'કૃપા કરીને 6, 7, 8 કે 9 થી શરૂ થતો પૂરો 10 અંકનો મોબાઇલ નંબર લખો.',
+    phoneValidationSpeech: 'કૃપા કરીને 6, 7, 8 કે 9 થી શરૂ થતો સાચો દસ અંકનો ભારતીય મોબાઇલ નંબર લખો.',
   },
   ta: {
     homeSalesCount: (c) => `${c} விற்பனை`,
@@ -217,6 +259,12 @@ export const EMPTY_AND_PROFILE_COPY: Record<AppLanguage, EmptyAndProfileCopy> = 
     profileClearSuccess: 'உங்கள் எல்லா தரவும் அழிக்கப்பட்டது!',
     profileLoadDemoBtn: 'டெமோ தரவை ஏற்று (விருப்பம்)',
     profileLoadDemoSuccess: 'டெமோ தரவு ஏற்றப்பட்டது!',
+    voiceSpeakingLabel: 'கிசான் ஹிசாப் பேசுகிறது...',
+    voiceStopLabel: 'நிறுத்து',
+    phonePrefixError: 'உண்மையான இந்திய மொபைல் எண் 6, 7, 8 அல்லது 9 இல் தொடங்க வேண்டும்.',
+    phoneDummyError: 'போலி அல்லது ஒரே மாதிரியான எண்கள் அனுமதிக்கப்படாது. சரியான 10 இலக்க எண்ணை உள்ளிடவும்.',
+    phoneIncompleteError: '6, 7, 8 அல்லது 9 இல் தொடங்கும் 10 இலக்க மொபைல் எண்ணை உள்ளிடவும்.',
+    phoneValidationSpeech: '6, 7, 8 அல்லது 9 இல் தொடங்கும் சரியான பத்து இலக்க இந்திய மொபைல் எண்ணை உள்ளிடவும்.',
   },
   te: {
     homeSalesCount: (c) => `${c} అమ్మకాలు`,
@@ -244,6 +292,12 @@ export const EMPTY_AND_PROFILE_COPY: Record<AppLanguage, EmptyAndProfileCopy> = 
     profileClearSuccess: 'మీ డేటా మొత్తం క్లియర్ అయింది!',
     profileLoadDemoBtn: 'డెమో డేటా లోడ్ చేయి (ఐచ్ఛికం)',
     profileLoadDemoSuccess: 'డెమో డేటా లోడ్ అయింది!',
+    voiceSpeakingLabel: 'కిసాన్ హిసాబ్ మాట్లాడుతోంది...',
+    voiceStopLabel: 'ఆపు',
+    phonePrefixError: 'భారతీయ మొబైల్ నంబర్ 6, 7, 8 లేదా 9 తో ప్రారంభం కావాలి.',
+    phoneDummyError: 'నకిలీ లేదా ఒకే అంకెల నంబర్లు అనుమతించబడవు. సరైన 10 అంకెల నంబర్ నమోదు చేయండి.',
+    phoneIncompleteError: '6, 7, 8 లేదా 9 తో ప్రారంభమయ్యే పూర్తి 10 అంకెల నంబర్ నమోదు చేయండి.',
+    phoneValidationSpeech: 'దయచేసి 6, 7, 8 లేదా 9 తో ప్రారంభమయ్యే సరైన పది అంకెల భారతీయ మొబైల్ నంబర్ నమోదు చేయండి.',
   },
   bn: {
     homeSalesCount: (c) => `${c} বিক্রি`,
@@ -271,5 +325,11 @@ export const EMPTY_AND_PROFILE_COPY: Record<AppLanguage, EmptyAndProfileCopy> = 
     profileClearSuccess: 'আপনার সব ডেটা মুছে ফেলা হয়েছে!',
     profileLoadDemoBtn: 'ডেমো ডেটা লোড করুন (ঐচ্ছিক)',
     profileLoadDemoSuccess: 'ডেমো ডেটা লোড হয়েছে!',
+    voiceSpeakingLabel: 'কিসানহিসাব কথা বলছে...',
+    voiceStopLabel: 'থামান',
+    phonePrefixError: 'আসল ভারতীয় মোবাইল নম্বর 6, 7, 8 বা 9 দিয়ে শুরু হতে হবে।',
+    phoneDummyError: 'নকল বা একরকম সংখ্যার নম্বর গ্রহণযোগ্য নয়। সঠিক ১০ সংখ্যার নম্বর দিন।',
+    phoneIncompleteError: 'দয়া করে 6, 7, 8 বা 9 দিয়ে শুরু হওয়া পুরো ১০ সংখ্যার মোবাইল নম্বর দিন।',
+    phoneValidationSpeech: 'দয়া করে 6, 7, 8 বা 9 দিয়ে শুরু হওয়া সঠিক দশ সংখ্যার ভারতীয় মোবাইল নম্বর লিখুন।',
   },
 };

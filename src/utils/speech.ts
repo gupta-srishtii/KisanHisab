@@ -1,3 +1,4 @@
+import { useSyncExternalStore } from 'react';
 import { getLanguageMeta } from '../i18n/translations';
 import type { AppLanguage } from '../types/sale';
 
@@ -42,6 +43,37 @@ type SpeechRecognitionCtor = new () => SpeechRecognitionInstance;
 let cachedVoices: SpeechSynthesisVoice[] = [];
 let voicesListenerAttached = false;
 
+let playbackSessionId = 0;
+let activeAudio: HTMLAudioElement | null = null;
+let activeObjectUrl: string | null = null;
+let activeAbortController: AbortController | null = null;
+
+let isSpeakingState = false;
+const speakingListeners = new Set<() => void>();
+
+function setIsSpeaking(next: boolean): void {
+  if (isSpeakingState === next) return;
+  isSpeakingState = next;
+  for (const listener of speakingListeners) {
+    listener();
+  }
+}
+
+function subscribeSpeaking(listener: () => void): () => void {
+  speakingListeners.add(listener);
+  return () => {
+    speakingListeners.delete(listener);
+  };
+}
+
+function getSpeakingSnapshot(): boolean {
+  return isSpeakingState;
+}
+
+export function useIsSpeaking(): boolean {
+  return useSyncExternalStore(subscribeSpeaking, getSpeakingSnapshot, getSpeakingSnapshot);
+}
+
 function refreshVoices(): SpeechSynthesisVoice[] {
   if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
     return [];
@@ -72,7 +104,6 @@ function ensureVoicesInitialized(): SpeechSynthesisVoice[] {
   return refreshVoices();
 }
 
-// Warm up voices cache on module load
 if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
   ensureVoicesInitialized();
 }
@@ -122,12 +153,15 @@ function isPreferredNaturalVoice(voice: SpeechSynthesisVoice): boolean {
 
 export interface SelectedVoiceResult {
   voice: SpeechSynthesisVoice | null;
-  usedFallback: boolean;
+  matchedRegion: boolean;
   effectiveLang: string;
-  fallbackLabel: string | null;
 }
 
-export function selectBestVoice(language: AppLanguage): SelectedVoiceResult {
+/**
+ * Strictly selects a matching regional voice for offline browser fallback.
+ * Never assigns an English voice to non-English Indian languages.
+ */
+export function selectRegionalBrowserVoice(language: AppLanguage): SelectedVoiceResult {
   const voices = ensureVoicesInitialized();
   const targetLocale = normalizeLocale(getSpeechLocale(language));
   const targetPrefix = targetLocale.split('-')[0];
@@ -135,92 +169,49 @@ export function selectBestVoice(language: AppLanguage): SelectedVoiceResult {
   if (voices.length === 0) {
     return {
       voice: null,
-      usedFallback: false,
+      matchedRegion: false,
       effectiveLang: getSpeechLocale(language),
-      fallbackLabel: null,
     };
   }
 
-  // 1. Exact regional locale match (e.g. hi-IN, mr-IN, ta-IN, en-IN)
+  // 1. Exact regional match (*-IN for target language)
   const exactMatches = voices.filter((v) => {
     const norm = normalizeLocale(v.lang);
-    return norm === targetLocale || norm.startsWith(`${targetPrefix}-`) && norm.endsWith('-in');
+    return (
+      norm === targetLocale ||
+      (norm.startsWith(`${targetPrefix}-`) && norm.endsWith('-in'))
+    );
   });
 
   if (exactMatches.length > 0) {
-    const best =
-      exactMatches.find((v) => isPreferredNaturalVoice(v)) ?? exactMatches[0];
+    const best = exactMatches.find((v) => isPreferredNaturalVoice(v)) ?? exactMatches[0];
     return {
       voice: best,
-      usedFallback: false,
+      matchedRegion: true,
       effectiveLang: best.lang,
-      fallbackLabel: null,
     };
   }
 
-  // 2. Language prefix match (e.g. "hi", "mr", "ta", "en")
+  // 2. Strict language prefix match (e.g. hi*, mr*, ta*, en*)
   const prefixMatches = voices.filter((v) => {
     const norm = normalizeLocale(v.lang);
     return norm === targetPrefix || norm.startsWith(`${targetPrefix}-`);
   });
 
   if (prefixMatches.length > 0) {
-    // For English, strongly prefer Indian English over US/UK English
-    if (targetPrefix === 'en') {
-      const enIn = prefixMatches.filter((v) => normalizeLocale(v.lang) === 'en-in');
-      if (enIn.length > 0) {
-        const bestEnIn = enIn.find((v) => isPreferredNaturalVoice(v)) ?? enIn[0];
-        return {
-          voice: bestEnIn,
-          usedFallback: false,
-          effectiveLang: bestEnIn.lang,
-          fallbackLabel: null,
-        };
-      }
-    }
     const bestPrefix =
       prefixMatches.find((v) => isPreferredNaturalVoice(v)) ?? prefixMatches[0];
     return {
       voice: bestPrefix,
-      usedFallback: false,
+      matchedRegion: true,
       effectiveLang: bestPrefix.lang,
-      fallbackLabel: null,
-    };
-  }
-
-  // 3. Fallback cleanly to Indian hi-IN first, then en-IN (never US English unless unavoidable)
-  const hindiVoices = voices.filter((v) => {
-    const norm = normalizeLocale(v.lang);
-    return norm === 'hi-in' || norm.startsWith('hi-');
-  });
-  if (hindiVoices.length > 0) {
-    const bestHi =
-      hindiVoices.find((v) => isPreferredNaturalVoice(v)) ?? hindiVoices[0];
-    return {
-      voice: bestHi,
-      usedFallback: true,
-      effectiveLang: bestHi.lang,
-      fallbackLabel: 'हिन्दी (hi-IN)',
-    };
-  }
-
-  const enInVoices = voices.filter((v) => normalizeLocale(v.lang) === 'en-in');
-  if (enInVoices.length > 0) {
-    const bestEnIn =
-      enInVoices.find((v) => isPreferredNaturalVoice(v)) ?? enInVoices[0];
-    return {
-      voice: bestEnIn,
-      usedFallback: true,
-      effectiveLang: bestEnIn.lang,
-      fallbackLabel: 'English (en-IN)',
     };
   }
 
   return {
     voice: null,
-    usedFallback: true,
+    matchedRegion: false,
     effectiveLang: getSpeechLocale(language),
-    fallbackLabel: 'Indian English',
   };
 }
 
@@ -297,13 +288,51 @@ export function startVoiceRecognition(
   }
 }
 
-export function stopSpeaking(): void {
-  if (!isSpeechSynthesisSupported()) return;
-  try {
-    window.speechSynthesis.cancel();
-  } catch {
-    // Ignore synthesis cancel failures
+function cleanupActiveAudio(): void {
+  if (activeAbortController) {
+    try {
+      activeAbortController.abort();
+    } catch {
+      // Ignore abort errors
+    }
+    activeAbortController = null;
   }
+
+  if (activeAudio) {
+    try {
+      activeAudio.onended = null;
+      activeAudio.onerror = null;
+      activeAudio.pause();
+      activeAudio.src = '';
+    } catch {
+      // Ignore cleanup failures
+    }
+    activeAudio = null;
+  }
+
+  if (activeObjectUrl) {
+    try {
+      URL.revokeObjectURL(activeObjectUrl);
+    } catch {
+      // Ignore revoke errors
+    }
+    activeObjectUrl = null;
+  }
+}
+
+export function stopSpeaking(): void {
+  playbackSessionId += 1;
+  cleanupActiveAudio();
+
+  if (isSpeechSynthesisSupported()) {
+    try {
+      window.speechSynthesis.cancel();
+    } catch {
+      // Ignore cancel errors
+    }
+  }
+
+  setIsSpeaking(false);
 }
 
 export function isAutoSpeakEnabled(): boolean {
@@ -312,6 +341,169 @@ export function isAutoSpeakEnabled(): boolean {
     return window.localStorage.getItem('kisanhisab_autospeak_v1') !== 'false';
   } catch {
     return true;
+  }
+}
+
+/**
+ * Splits spoken messages cleanly on sentence boundaries into <= maxLen chunks.
+ */
+export function splitSpeechChunks(rawText: string, maxLen = 160): string[] {
+  const cleaned = rawText.replace(/\s+/g, ' ').trim();
+  if (!cleaned) return [];
+  if (cleaned.length <= maxLen) return [cleaned];
+
+  const segments = cleaned.split(/(?<=[।.?!,])\s+/);
+  const chunks: string[] = [];
+  let current = '';
+
+  for (const segment of segments) {
+    if (!segment) continue;
+    if (segment.length > maxLen) {
+      if (current) {
+        chunks.push(current);
+        current = '';
+      }
+      const words = segment.split(/\s+/);
+      let buf = '';
+      for (const word of words) {
+        if (word.length > maxLen) {
+          if (buf) {
+            chunks.push(buf);
+            buf = '';
+          }
+          for (let i = 0; i < word.length; i += maxLen) {
+            chunks.push(word.slice(i, i + maxLen));
+          }
+          continue;
+        }
+        const next = buf ? `${buf} ${word}` : word;
+        if (next.length > maxLen) {
+          chunks.push(buf);
+          buf = word;
+        } else {
+          buf = next;
+        }
+      }
+      if (buf) chunks.push(buf);
+      continue;
+    }
+
+    const combined = current ? `${current} ${segment}` : segment;
+    if (combined.length > maxLen) {
+      chunks.push(current);
+      current = segment;
+    } else {
+      current = combined;
+    }
+  }
+
+  if (current) chunks.push(current);
+  return chunks;
+}
+
+async function playAudioBlobSequential(
+  chunks: string[],
+  ttsLangParam: string,
+  sessionId: number
+): Promise<boolean> {
+  if (typeof fetch === 'undefined' || typeof Audio === 'undefined') {
+    return false;
+  }
+
+  for (const chunk of chunks) {
+    if (sessionId !== playbackSessionId) {
+      return true;
+    }
+
+    const controller = new AbortController();
+    activeAbortController = controller;
+
+    const res = await fetch(
+      `/api/tts?lang=${encodeURIComponent(ttsLangParam)}&text=${encodeURIComponent(chunk)}`,
+      { signal: controller.signal }
+    );
+    activeAbortController = null;
+
+    if (!res.ok) {
+      throw new Error(`TTS endpoint failed with HTTP ${res.status}`);
+    }
+
+    const blob = await res.blob();
+    if (sessionId !== playbackSessionId) {
+      return true;
+    }
+    if (blob.size === 0) {
+      throw new Error('Empty audio blob received from /api/tts');
+    }
+
+    const objectUrl = URL.createObjectURL(blob);
+    activeObjectUrl = objectUrl;
+
+    await new Promise<void>((resolve, reject) => {
+      const audio = new Audio(objectUrl);
+      activeAudio = audio;
+
+      const clearCurrent = () => {
+        audio.onended = null;
+        audio.onerror = null;
+        if (activeAudio === audio) activeAudio = null;
+        if (activeObjectUrl === objectUrl) {
+          URL.revokeObjectURL(objectUrl);
+          activeObjectUrl = null;
+        }
+      };
+
+      audio.onended = () => {
+        clearCurrent();
+        resolve();
+      };
+      audio.onerror = () => {
+        clearCurrent();
+        reject(new Error('HTMLAudioElement failed playing TTS audio'));
+      };
+
+      audio.play().catch((err) => {
+        clearCurrent();
+        reject(err);
+      });
+    });
+  }
+
+  return true;
+}
+
+function speakOfflineRegionalFallback(
+  text: string,
+  language: AppLanguage,
+  sessionId: number,
+  onDone: () => void
+): void {
+  if (!isSpeechSynthesisSupported() || sessionId !== playbackSessionId) {
+    onDone();
+    return;
+  }
+
+  const effectiveLang: AppLanguage = language === 'hinglish' ? 'hi' : language;
+  const selected = selectRegionalBrowserVoice(effectiveLang);
+
+  // Strictly refuse assigning an English voice to non-English regional text
+  if (!selected.matchedRegion || !selected.voice) {
+    onDone();
+    return;
+  }
+
+  try {
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.voice = selected.voice;
+    utterance.lang = selected.effectiveLang;
+    utterance.rate = 0.94;
+    utterance.pitch = 1;
+    utterance.onend = onDone;
+    utterance.onerror = onDone;
+    window.speechSynthesis.speak(utterance);
+  } catch {
+    onDone();
   }
 }
 
@@ -333,51 +525,50 @@ export function speakText(options: SpeakOptions): void {
     muted = false,
     respectAutoSpeak = false,
     hindiFallbackText,
-    englishFallbackText,
     onFallbackUsed,
     onEnd,
   } = options;
 
-  if (
-    muted ||
-    (respectAutoSpeak && !isAutoSpeakEnabled()) ||
-    !text.trim() ||
-    !isSpeechSynthesisSupported()
-  ) {
+  stopSpeaking();
+
+  const hasDevanagari = /[\u0900-\u097F]/.test(text);
+  const resolvedText =
+    language === 'hinglish' && !hasDevanagari && hindiFallbackText?.trim()
+      ? hindiFallbackText.trim()
+      : text.trim();
+
+  if (muted || (respectAutoSpeak && !isAutoSpeakEnabled()) || !resolvedText) {
     onEnd?.();
     return;
   }
 
-  try {
-    window.speechSynthesis.cancel();
-    const selected = selectBestVoice(language);
-
-    let spokenText = text;
-    if (selected.usedFallback) {
-      const eff = normalizeLocale(selected.effectiveLang);
-      if (eff.startsWith('hi') && hindiFallbackText) {
-        spokenText = hindiFallbackText;
-      } else if (eff.startsWith('en') && englishFallbackText) {
-        spokenText = englishFallbackText;
-      }
-      onFallbackUsed?.(selected.fallbackLabel);
-    } else {
-      onFallbackUsed?.(null);
-    }
-
-    const utterance = new SpeechSynthesisUtterance(spokenText);
-    utterance.lang = selected.effectiveLang;
-    utterance.rate = 0.94;
-    utterance.pitch = 1;
-
-    if (selected.voice) {
-      utterance.voice = selected.voice;
-    }
-
-    utterance.onend = () => onEnd?.();
-    utterance.onerror = () => onEnd?.();
-    window.speechSynthesis.speak(utterance);
-  } catch {
+  const sessionId = playbackSessionId;
+  const ttsLangParam = language === 'hinglish' ? 'hi' : language;
+  const chunks = splitSpeechChunks(resolvedText, 160);
+  if (chunks.length === 0) {
     onEnd?.();
+    return;
   }
+
+  setIsSpeaking(true);
+  onFallbackUsed?.(null);
+
+  void playAudioBlobSequential(chunks, ttsLangParam, sessionId)
+    .then((played) => {
+      if (sessionId !== playbackSessionId) return;
+      if (played) {
+        setIsSpeaking(false);
+        onEnd?.();
+      }
+    })
+    .catch(() => {
+      if (sessionId !== playbackSessionId) return;
+      cleanupActiveAudio();
+      speakOfflineRegionalFallback(resolvedText, language, sessionId, () => {
+        if (sessionId === playbackSessionId) {
+          setIsSpeaking(false);
+          onEnd?.();
+        }
+      });
+    });
 }

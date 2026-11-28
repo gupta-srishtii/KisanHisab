@@ -3,6 +3,7 @@
 @tailwind utilities;
 
 @layer base {
+
   html,
   body {
     margin: 0;
@@ -11,15 +12,23 @@
     color: #1c1917;
     -webkit-tap-highlight-color: transparent;
   }
+
+  html.dark,
+  html.dark body {
+    background-color: #0f1713;
+    color: #f4f6f0;
+  }
 }
 
 @keyframes leafPartLeft {
   0% {
     transform: translateX(0) rotate(0deg) scale(1.04);
   }
+
   20% {
     transform: translateX(-4%) rotate(-2deg) scale(1.02);
   }
+
   100% {
     transform: translateX(-108%) rotate(-12deg) scale(0.96);
   }
@@ -29,9 +38,11 @@
   0% {
     transform: translateX(0) rotate(0deg) scale(1.04);
   }
+
   20% {
     transform: translateX(4%) rotate(2deg) scale(1.02);
   }
+
   100% {
     transform: translateX(108%) rotate(12deg) scale(0.96);
   }
@@ -42,10 +53,12 @@
     opacity: 0.25;
     transform: scale(0.92);
   }
+
   60% {
     opacity: 1;
     transform: scale(1.05);
   }
+
   100% {
     opacity: 1;
     transform: scale(1);
@@ -57,6 +70,7 @@
     opacity: 0;
     transform: translateY(18px) scale(0.96);
   }
+
   100% {
     opacity: 1;
     transform: translateY(0) scale(1);
@@ -68,10 +82,12 @@
     transform: scale(0.95);
     opacity: 0.65;
   }
+
   70% {
     transform: scale(1.18);
     opacity: 0;
   }
+
   100% {
     transform: scale(1.18);
     opacity: 0;

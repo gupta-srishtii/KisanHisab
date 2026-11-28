@@ -38,3 +38,5 @@ export type AppLanguage =
   | 'bn';
 
 export type AppTab = 'home' | 'sales' | 'history' | 'profile';
+
+export type AppTheme = 'light' | 'dark';

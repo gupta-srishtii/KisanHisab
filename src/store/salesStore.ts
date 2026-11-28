@@ -1,6 +1,13 @@
 import { useSyncExternalStore } from 'react';
 import { SAMPLE_SALES } from '../data/sampleSales';
-import type { AppLanguage, Sale, SaleDeductions, SaleStatus, SaleUnit } from '../types/sale';
+import type {
+  AppLanguage,
+  AppTheme,
+  Sale,
+  SaleDeductions,
+  SaleStatus,
+  SaleUnit,
+} from '../types/sale';
 import { calculateSaleTotals, getTodayISODate, sanitizeAmount } from '../utils/calculations';
 
 const LEGACY_SALES_STORAGE_KEY = 'kisanhisab_sales_v1';
@@ -8,6 +15,8 @@ const LANGUAGE_STORAGE_KEY = 'kisanhisab_language_v1';
 const FARMER_NAME_STORAGE_KEY = 'kisanhisab_farmer_name_v1';
 const PHONE_STORAGE_KEY = 'kisanhisab_phone_v1';
 const ONBOARDING_STORAGE_KEY = 'kisanhisab_onboarding_done_v1';
+const THEME_STORAGE_KEY = 'kisanhisab_theme_v1';
+const AUTO_SPEAK_STORAGE_KEY = 'kisanhisab_autospeak_v1';
 
 const SAMPLE_SALE_IDS = new Set(SAMPLE_SALES.map((sale) => sale.id));
 
@@ -29,6 +38,8 @@ interface StoreState {
   farmerName: string;
   phoneNumber: string;
   onboardingDone: boolean;
+  theme: AppTheme;
+  autoSpeak: boolean;
 }
 
 export interface SaveSalePayload {
@@ -154,8 +165,23 @@ function loadOnboardingDone(): boolean {
   return safeGetItem(ONBOARDING_STORAGE_KEY) === 'true';
 }
 
+function loadTheme(): AppTheme {
+  return safeGetItem(THEME_STORAGE_KEY) === 'dark' ? 'dark' : 'light';
+}
+
+function loadAutoSpeak(): boolean {
+  return safeGetItem(AUTO_SPEAK_STORAGE_KEY) !== 'false';
+}
+
+function applyThemeToDocument(theme: AppTheme): void {
+  if (typeof document === 'undefined') return;
+  document.documentElement.classList.toggle('dark', theme === 'dark');
+}
+
 const initialPhone = loadPhoneNumber();
 const initialOnboarding = loadOnboardingDone();
+const initialTheme = loadTheme();
+applyThemeToDocument(initialTheme);
 
 let state: StoreState = {
   sales: initialOnboarding && initialPhone ? loadSalesForPhone(initialPhone) : [],
@@ -163,6 +189,8 @@ let state: StoreState = {
   farmerName: loadFarmerName(),
   phoneNumber: initialPhone,
   onboardingDone: initialOnboarding,
+  theme: initialTheme,
+  autoSpeak: loadAutoSpeak(),
 };
 
 function emitChange(): void {
@@ -238,6 +266,21 @@ export const salesStore = {
   setFarmerName(farmerName: string): void {
     safeSetItem(FARMER_NAME_STORAGE_KEY, farmerName);
     state = { ...state, farmerName };
+    emitChange();
+  },
+
+  setTheme(theme: AppTheme): void {
+    if (state.theme === theme) return;
+    safeSetItem(THEME_STORAGE_KEY, theme);
+    applyThemeToDocument(theme);
+    state = { ...state, theme };
+    emitChange();
+  },
+
+  setAutoSpeak(autoSpeak: boolean): void {
+    if (state.autoSpeak === autoSpeak) return;
+    safeSetItem(AUTO_SPEAK_STORAGE_KEY, String(autoSpeak));
+    state = { ...state, autoSpeak };
     emitChange();
   },
 
@@ -366,6 +409,8 @@ export function useSalesStore(): StoreState & {
   summary: ReturnType<typeof calculateSalesSummary>;
   setLanguage: (lang: AppLanguage) => void;
   setFarmerName: (name: string) => void;
+  setTheme: (theme: AppTheme) => void;
+  setAutoSpeak: (enabled: boolean) => void;
   completeOnboarding: (phone: string) => void;
   logout: () => void;
   saveSale: (payload: SaveSalePayload) => Sale;
@@ -387,6 +432,8 @@ export function useSalesStore(): StoreState & {
     summary,
     setLanguage: salesStore.setLanguage,
     setFarmerName: salesStore.setFarmerName,
+    setTheme: salesStore.setTheme,
+    setAutoSpeak: salesStore.setAutoSpeak,
     completeOnboarding: salesStore.completeOnboarding,
     logout: salesStore.logout,
     saveSale: salesStore.saveSale,

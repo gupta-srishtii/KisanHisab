@@ -306,10 +306,20 @@ export function stopSpeaking(): void {
   }
 }
 
+export function isAutoSpeakEnabled(): boolean {
+  if (typeof window === 'undefined') return true;
+  try {
+    return window.localStorage.getItem('kisanhisab_autospeak_v1') !== 'false';
+  } catch {
+    return true;
+  }
+}
+
 export interface SpeakOptions {
   text: string;
   language: AppLanguage;
   muted?: boolean;
+  respectAutoSpeak?: boolean;
   hindiFallbackText?: string;
   englishFallbackText?: string;
   onFallbackUsed?: (fallbackLabel: string | null) => void;
@@ -321,13 +331,19 @@ export function speakText(options: SpeakOptions): void {
     text,
     language,
     muted = false,
+    respectAutoSpeak = false,
     hindiFallbackText,
     englishFallbackText,
     onFallbackUsed,
     onEnd,
   } = options;
 
-  if (muted || !text.trim() || !isSpeechSynthesisSupported()) {
+  if (
+    muted ||
+    (respectAutoSpeak && !isAutoSpeakEnabled()) ||
+    !text.trim() ||
+    !isSpeechSynthesisSupported()
+  ) {
     onEnd?.();
     return;
   }

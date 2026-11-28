@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import { SAMPLE_SALES } from '../data/sampleSales';
-import type { AppLanguage, Sale, SaleDeductions, SaleUnit } from '../types/sale';
+import type { AppLanguage, Sale, SaleDeductions, SaleStatus, SaleUnit } from '../types/sale';
 import { calculateSaleTotals, getTodayISODate, sanitizeAmount } from '../utils/calculations';
 
 const SALES_STORAGE_KEY = 'kisanhisab_sales_v1';
@@ -41,6 +41,7 @@ export interface SaveSalePayload {
   actualReceived?: number;
   rawTranscript?: string;
   isDraft?: boolean;
+  status?: SaleStatus;
 }
 
 const listeners = new Set<() => void>();
@@ -253,7 +254,7 @@ export const salesStore = {
       totalDeductions: totals.totalDeductions,
       expectedPayment: totals.expectedPayment,
       actualReceived: totals.actualReceived,
-      status: payload.isDraft ? 'draft' : totals.status,
+      status: payload.isDraft ? 'draft' : payload.status ?? totals.status,
       rawTranscript: payload.rawTranscript?.trim() || '',
     };
 
@@ -266,6 +267,32 @@ export const salesStore = {
     state = { ...state, sales: nextSales };
     emitChange();
     return record;
+  },
+
+  updatePayment(id: string, actualReceived: number, status?: SaleStatus): Sale | null {
+    const target = state.sales.find((s) => s.id === id);
+    if (!target) return null;
+
+    const cleanReceived = sanitizeAmount(actualReceived);
+    const totals = calculateSaleTotals(
+      target.quantity,
+      target.ratePerUnit,
+      target.deductions,
+      cleanReceived
+    );
+
+    const nextStatus: SaleStatus = status ?? totals.status;
+    const updated: Sale = {
+      ...target,
+      actualReceived: cleanReceived,
+      status: nextStatus,
+    };
+
+    const nextSales = state.sales.map((s) => (s.id === id ? updated : s));
+    safeSetItem(SALES_STORAGE_KEY, JSON.stringify(nextSales));
+    state = { ...state, sales: nextSales };
+    emitChange();
+    return updated;
   },
 
   deleteSale(id: string): void {
@@ -293,6 +320,7 @@ export function useSalesStore(): StoreState & {
   completeOnboarding: (phone: string) => void;
   logout: () => void;
   saveSale: (payload: SaveSalePayload) => Sale;
+  updatePayment: (id: string, actualReceived: number, status?: SaleStatus) => Sale | null;
   deleteSale: (id: string) => void;
   resetSampleData: () => void;
 } {
@@ -312,6 +340,7 @@ export function useSalesStore(): StoreState & {
     completeOnboarding: salesStore.completeOnboarding,
     logout: salesStore.logout,
     saveSale: salesStore.saveSale,
+    updatePayment: salesStore.updatePayment,
     deleteSale: salesStore.deleteSale,
     resetSampleData: salesStore.resetSampleData,
   };

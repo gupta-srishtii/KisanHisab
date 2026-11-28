@@ -26,6 +26,15 @@ export interface Sale {
   rawTranscript: string;
 }
 
-export type AppLanguage = 'hi' | 'hinglish' | 'en';
+export type AppLanguage =
+  | 'hi'
+  | 'hinglish'
+  | 'en'
+  | 'pa'
+  | 'mr'
+  | 'gu'
+  | 'ta'
+  | 'te'
+  | 'bn';
 
 export type AppTab = 'home' | 'sales' | 'history' | 'profile';

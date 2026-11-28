@@ -6,11 +6,27 @@ import { calculateSaleTotals, getTodayISODate, sanitizeAmount } from '../utils/c
 const SALES_STORAGE_KEY = 'kisanhisab_sales_v1';
 const LANGUAGE_STORAGE_KEY = 'kisanhisab_language_v1';
 const FARMER_NAME_STORAGE_KEY = 'kisanhisab_farmer_name_v1';
+const PHONE_STORAGE_KEY = 'kisanhisab_phone_v1';
+const ONBOARDING_STORAGE_KEY = 'kisanhisab_onboarding_done_v1';
+
+const VALID_LANGUAGES: readonly AppLanguage[] = [
+  'hi',
+  'hinglish',
+  'en',
+  'pa',
+  'mr',
+  'gu',
+  'ta',
+  'te',
+  'bn',
+];
 
 interface StoreState {
   sales: Sale[];
   language: AppLanguage;
   farmerName: string;
+  phoneNumber: string;
+  onboardingDone: boolean;
 }
 
 export interface SaveSalePayload {
@@ -45,6 +61,14 @@ function safeSetItem(key: string, value: string): void {
   }
 }
 
+function safeRemoveItem(key: string): void {
+  try {
+    window.localStorage.removeItem(key);
+  } catch {
+    // Ignore storage restrictions
+  }
+}
+
 function seedAndLoadSales(): Sale[] {
   const raw = safeGetItem(SALES_STORAGE_KEY);
   if (raw === null) {
@@ -74,8 +98,8 @@ function seedAndLoadSales(): Sale[] {
 }
 
 function loadLanguage(): AppLanguage {
-  const saved = safeGetItem(LANGUAGE_STORAGE_KEY);
-  if (saved === 'hi' || saved === 'hinglish' || saved === 'en') {
+  const saved = safeGetItem(LANGUAGE_STORAGE_KEY) as AppLanguage | null;
+  if (saved && VALID_LANGUAGES.includes(saved)) {
     return saved;
   }
   safeSetItem(LANGUAGE_STORAGE_KEY, 'hi');
@@ -86,10 +110,20 @@ function loadFarmerName(): string {
   return safeGetItem(FARMER_NAME_STORAGE_KEY) ?? '';
 }
 
+function loadPhoneNumber(): string {
+  return safeGetItem(PHONE_STORAGE_KEY) ?? '';
+}
+
+function loadOnboardingDone(): boolean {
+  return safeGetItem(ONBOARDING_STORAGE_KEY) === 'true';
+}
+
 let state: StoreState = {
   sales: seedAndLoadSales(),
   language: loadLanguage(),
   farmerName: loadFarmerName(),
+  phoneNumber: loadPhoneNumber(),
+  onboardingDone: loadOnboardingDone(),
 };
 
 function emitChange(): void {
@@ -168,6 +202,29 @@ export const salesStore = {
     emitChange();
   },
 
+  completeOnboarding(phoneNumber: string): void {
+    const cleanPhone = phoneNumber.replace(/\D/g, '').slice(0, 10);
+    safeSetItem(PHONE_STORAGE_KEY, cleanPhone);
+    safeSetItem(ONBOARDING_STORAGE_KEY, 'true');
+    state = {
+      ...state,
+      phoneNumber: cleanPhone,
+      onboardingDone: true,
+    };
+    emitChange();
+  },
+
+  logout(): void {
+    safeRemoveItem(PHONE_STORAGE_KEY);
+    safeSetItem(ONBOARDING_STORAGE_KEY, 'false');
+    state = {
+      ...state,
+      phoneNumber: '',
+      onboardingDone: false,
+    };
+    emitChange();
+  },
+
   saveSale(payload: SaveSalePayload): Sale {
     const cleanDeductions: SaleDeductions = {
       transport: sanitizeAmount(payload.deductions.transport),
@@ -233,6 +290,8 @@ export function useSalesStore(): StoreState & {
   summary: ReturnType<typeof calculateSalesSummary>;
   setLanguage: (lang: AppLanguage) => void;
   setFarmerName: (name: string) => void;
+  completeOnboarding: (phone: string) => void;
+  logout: () => void;
   saveSale: (payload: SaveSalePayload) => Sale;
   deleteSale: (id: string) => void;
   resetSampleData: () => void;
@@ -250,6 +309,8 @@ export function useSalesStore(): StoreState & {
     summary,
     setLanguage: salesStore.setLanguage,
     setFarmerName: salesStore.setFarmerName,
+    completeOnboarding: salesStore.completeOnboarding,
+    logout: salesStore.logout,
     saveSale: salesStore.saveSale,
     deleteSale: salesStore.deleteSale,
     resetSampleData: salesStore.resetSampleData,
